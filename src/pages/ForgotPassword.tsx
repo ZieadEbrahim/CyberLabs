@@ -2,6 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
 import Turnstile from '@/components/auth/Turnstile'
+import Card from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Button, { buttonVariants } from '@/components/ui/Button'
 import { useAuth } from '@/contexts/AuthContext'
 import { KeyRound, MailCheck } from 'lucide-react'
 
@@ -40,7 +43,7 @@ export default function ForgotPassword() {
           <p className="text-sm text-muted">
             If an account exists for <b className="text-ink">{email}</b>, we've sent a password reset link. Click it to choose a new password.
           </p>
-          <Link to="/login" className="mt-6 inline-flex items-center rounded-lg bg-net px-6 py-3 font-display text-[15px] font-semibold text-white no-underline transition hover:brightness-110">
+          <Link to="/login" className={buttonVariants({ size: 'lg' }) + ' mt-6 no-underline'}>
             Back to Sign In
           </Link>
         </div>
@@ -55,17 +58,16 @@ export default function ForgotPassword() {
         <h1 className="mt-2.5 mb-2 font-display text-[28px] font-bold">Forgot your password?</h1>
         <p className="mb-7 text-sm text-muted">Enter the email on your account and we'll send you a reset link.</p>
 
-        <div className="rounded-xl border border-line bg-surface2 p-6">
+        <Card className="p-6">
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5 text-sm text-ink">
               Email
-              <input
+              <Input
                 type="email"
                 required
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-lg border border-line bg-well px-3.5 py-2.5 text-sm text-ink focus:border-transparent focus:outline focus:outline-2 focus:outline-net"
               />
             </label>
 
@@ -73,15 +75,11 @@ export default function ForgotPassword() {
 
             {error && <div className="text-sm text-redx">{error}</div>}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-1.5 inline-flex items-center justify-center gap-2 rounded-lg bg-net px-5 py-2.5 font-display text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-45"
-            >
+            <Button type="submit" disabled={submitting} size="md" className="mt-1.5">
               <KeyRound aria-hidden="true" className="h-4 w-4" /> {submitting ? 'Sending…' : 'Send reset link'}
-            </button>
+            </Button>
           </form>
-        </div>
+        </Card>
 
         <p className="mt-6 text-center text-sm text-muted">
           Remembered it? <Link to="/login" className="text-net">Back to Sign In</Link>

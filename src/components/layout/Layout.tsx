@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import WireProgress from './WireProgress'
 import TopBar from './TopBar'
+import Footer from './Footer'
 
 export default function Layout({
   children,
@@ -18,8 +19,13 @@ export default function Layout({
         Skip to content
       </a>
       <WireProgress />
-      <TopBar sessionLabel={sessionLabel} />
-      <main id="main-content">{children}</main>
+      <div className="flex min-h-screen flex-col">
+        <TopBar sessionLabel={sessionLabel} />
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+        <Footer />
+      </div>
     </>
   )
 }

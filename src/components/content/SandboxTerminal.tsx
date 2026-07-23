@@ -3,6 +3,7 @@ import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
 import { apiPost } from '@/lib/api'
+import Button from '@/components/ui/Button'
 import { Play, Square, RefreshCw, TerminalSquare } from 'lucide-react'
 
 type Status = 'idle' | 'connecting' | 'connected' | 'error'
@@ -133,13 +134,9 @@ export default function SandboxTerminal() {
       </p>
 
       {!isActive && (
-        <button
-          type="button"
-          onClick={start}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-net px-4 py-2.5 font-display text-sm font-bold text-[#05130E] transition hover:bg-net/90"
-        >
+        <Button type="button" onClick={start} size="md" className="mt-4">
           <Play aria-hidden="true" className="h-4 w-4" /> Start Machine
-        </button>
+        </Button>
       )}
 
       {status === 'error' && (

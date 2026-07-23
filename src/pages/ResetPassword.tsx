@@ -1,8 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
+import Card from '@/components/ui/Card'
+import Input from '@/components/ui/Input'
+import Button, { buttonVariants } from '@/components/ui/Button'
 import { useAuth } from '@/contexts/AuthContext'
-import { KeyRound, ShieldAlert, CheckCircle2 } from 'lucide-react'
+import { KeyRound, ShieldAlert, CheckCircle2, Eye, EyeOff } from 'lucide-react'
 
 export default function ResetPassword() {
   const { resetPassword } = useAuth()
@@ -11,6 +14,7 @@ export default function ResetPassword() {
   const token = searchParams.get('token') ?? ''
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
@@ -27,10 +31,7 @@ export default function ResetPassword() {
           </span>
           <h1 className="mt-5 mb-2 font-display text-2xl font-bold">This link isn't valid</h1>
           <p className="text-sm text-muted">It may have expired or already been used. Request a new one below.</p>
-          <Link
-            to="/forgot-password"
-            className="mt-6 inline-flex items-center rounded-lg bg-net px-6 py-3 font-display text-[15px] font-semibold text-white no-underline transition hover:brightness-110"
-          >
+          <Link to="/forgot-password" className={buttonVariants({ size: 'lg' }) + ' mt-6 no-underline'}>
             Request a new link
           </Link>
         </div>
@@ -47,10 +48,7 @@ export default function ResetPassword() {
           </span>
           <h1 className="mt-5 mb-2 font-display text-2xl font-bold">Password updated</h1>
           <p className="text-sm text-muted">You're all set.</p>
-          <Link
-            to="/login"
-            className="mt-6 inline-flex items-center rounded-lg bg-net px-6 py-3 font-display text-[15px] font-semibold text-white no-underline transition hover:brightness-110"
-          >
+          <Link to="/login" className={buttonVariants({ size: 'lg' }) + ' mt-6 no-underline'}>
             Continue to Sign In →
           </Link>
         </div>
@@ -82,45 +80,49 @@ export default function ResetPassword() {
         <div className="font-mono text-xs uppercase tracking-[2.5px] text-muted"># Reset password</div>
         <h1 className="mt-2.5 mb-7 font-display text-[28px] font-bold">Choose a new password</h1>
 
-        <div className="rounded-xl border border-line bg-surface2 p-6">
+        <Card className="p-6">
           <form onSubmit={onSubmit} className="flex flex-col gap-4">
             <label className="flex flex-col gap-1.5 text-sm text-ink">
               New password
-              <input
-                type="password"
+              <Input
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="rounded-lg border border-line bg-well px-3.5 py-2.5 text-sm text-ink focus:border-transparent focus:outline focus:outline-2 focus:outline-net"
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="text-muted transition hover:text-ink"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                }
               />
               <span className="text-xs text-muted">At least 8 characters.</span>
             </label>
             <label className="flex flex-col gap-1.5 text-sm text-ink">
               Confirm new password
-              <input
-                type="password"
+              <Input
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={8}
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="rounded-lg border border-line bg-well px-3.5 py-2.5 text-sm text-ink focus:border-transparent focus:outline focus:outline-2 focus:outline-net"
               />
             </label>
 
             {error && <div className="text-sm text-redx">{error}</div>}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-1.5 inline-flex items-center justify-center gap-2 rounded-lg bg-net px-5 py-2.5 font-display text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-45"
-            >
+            <Button type="submit" disabled={submitting} size="md" className="mt-1.5">
               <KeyRound aria-hidden="true" className="h-4 w-4" /> {submitting ? 'Updating…' : 'Update password'}
-            </button>
+            </Button>
           </form>
-        </div>
+        </Card>
       </div>
     </Layout>
   )
