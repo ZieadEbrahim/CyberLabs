@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: cyberlabs-mysql
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    ports:
+      - '127.0.0.1:3306:3306'
+    volumes:
+      - cyberlabs-mysql-data:/var/lib/mysql
+    healthcheck:
+      # $$MYSQL_ROOT_PASSWORD is expanded by the shell INSIDE the container
+      # (from env_file), not by Compose — the double `$$` escapes Compose's
+      # own ${VAR} substitution, which would otherwise need a top-level .env.
+      test: ['CMD-SHELL', 'mysqladmin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cyberlabs-mysql-data:

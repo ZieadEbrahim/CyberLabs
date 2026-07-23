@@ -1,0 +1,120 @@
+// Mirrors src/data/progress.ts's SESSION_PROGRESS quizTotal/secondaryTotal —
+// duplicated rather than imported since the server has no business pulling
+// in frontend code. Only the totals are needed here (not id/href/labels).
+// sandboxTaskIds: practical tasks verified for real inside a student's
+// Session 2 sandbox terminal (server/src/routes/sandbox.ts) - worth 1 point
+// each, same as a correct quiz/FIB answer.
+export const SESSION_DEFS = [
+  { sessionId: 'session-1', quizId: 's1-quiz', quizTotal: 18, secondaryId: 's1-fib', secondaryTotal: 12, sandboxTaskIds: [] as string[] },
+  {
+    // quizTotal dropped from 20 to 3 - most of the original multiple-choice
+    // quiz became real terminal tasks below instead. The 3 that stayed
+    // multiple-choice (systemctl, apt-get update, /tmp surviving a reboot)
+    // are the ones this sandbox genuinely can't verify hands-on: no systemd
+    // running as PID 1, no network, and no way to reboot the container
+    // mid-check.
+    sessionId: 'session-2',
+    quizId: 's2-quiz',
+    quizTotal: 3,
+    secondaryId: 's2-fib',
+    secondaryTotal: 12,
+    sandboxTaskIds: [
+      's2-leaked-password',
+      's2-harden-script',
+      's2-suid-hunt',
+      's2-privesc-flag',
+      's2-brute-force-ip',
+      's2-hidden-backdoor',
+      's2-pwd-location',
+      's2-hidden-ls',
+      's2-cleanup-rm',
+      's2-grep-recursive',
+      's2-copy-here',
+      's2-or-operator',
+      's2-redirect-both',
+      's2-pipe-count',
+      's2-path-tool',
+      's2-shadow-file',
+      's2-passwd-uid',
+      's2-su-dash',
+      's2-sudo-list',
+      's2-etc-count',
+      's2-chmod-600',
+      's2-chmod-750',
+    ],
+  },
+]
+
+export const TOTAL_QUESTIONS = SESSION_DEFS.reduce(
+  (sum, d) => sum + d.quizTotal + d.secondaryTotal + d.sandboxTaskIds.length,
+  0,
+)
+
+/** Looks up which session a quiz/FIB/sandbox-task id belongs to, so a route
+ *  can check that session's `sessions.visible` flag before accepting a
+ *  progress-saving write - hiding a session was previously UI-only (the
+ *  page just didn't render), which let a tab left open from before the hide
+ *  (or a direct API call) keep banking points the whole time it was
+ *  supposedly hidden. */
+export function sessionIdForQuiz(quizId: string): string | undefined {
+  return SESSION_DEFS.find((d) => d.quizId === quizId)?.sessionId
+}
+export function sessionIdForFib(fibId: string): string | undefined {
+  return SESSION_DEFS.find((d) => d.secondaryId === fibId)?.sessionId
+}
+export function sessionIdForTask(taskId: string): string | undefined {
+  return SESSION_DEFS.find((d) => d.sandboxTaskIds.includes(taskId))?.sessionId
+}
+
+export interface QuizRow {
+  user_id: string
+  quiz_id: string
+  correct: Record<number, boolean | null>
+}
+export interface FibRow {
+  user_id: string
+  fib_id: string
+  correct: Record<number, boolean | null>
+}
+export interface TaskCompletionRow {
+  user_id: string
+  task_id: string
+}
+
+function countCorrect(correct: Record<number, boolean | null>, cap: number) {
+  return Math.min(Object.values(correct).filter((v) => v === true).length, cap)
+}
+
+/** Total questions answered correctly across every session in SESSION_DEFS,
+ *  for one student - the raw point count backing the leaderboard.
+ *  `taskRows` defaults to [] so existing callers that don't care about
+ *  sandbox tasks don't need to change. */
+export function scoreStudentPoints(
+  quizRows: QuizRow[],
+  fibRows: FibRow[],
+  userId: string,
+  taskRows: TaskCompletionRow[] = [],
+): number {
+  let done = 0
+  const completedTaskIds = new Set(taskRows.filter((r) => r.user_id === userId).map((r) => r.task_id))
+  for (const def of SESSION_DEFS) {
+    const quizRow = quizRows.find((r) => r.user_id === userId && r.quiz_id === def.quizId)
+    const fibRow = fibRows.find((r) => r.user_id === userId && r.fib_id === def.secondaryId)
+    done += countCorrect(quizRow?.correct ?? {}, def.quizTotal)
+    done += countCorrect(fibRow?.correct ?? {}, def.secondaryTotal)
+    done += def.sandboxTaskIds.filter((id) => completedTaskIds.has(id)).length
+  }
+  return done
+}
+
+/** Single 0-100 score for one student: `scoreStudentPoints` as a percentage
+ *  of the total question count. Used by per-instructor aggregate stats. */
+export function scoreStudent(
+  quizRows: QuizRow[],
+  fibRows: FibRow[],
+  userId: string,
+  taskRows: TaskCompletionRow[] = [],
+): number {
+  const done = scoreStudentPoints(quizRows, fibRows, userId, taskRows)
+  return TOTAL_QUESTIONS ? Math.round((done / TOTAL_QUESTIONS) * 100) : 0
+}

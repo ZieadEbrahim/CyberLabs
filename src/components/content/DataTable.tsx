@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react'
+
+export default function DataTable({
+  headers,
+  rows,
+}: {
+  headers: string[]
+  /** Each cell can be plain text/JSX, or {mono:true, text} for mono-styled cells */
+  rows: (ReactNode | { mono: true; text: string })[][]
+}) {
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="w-full border-collapse overflow-hidden rounded-md bg-surface2 text-sm">
+        <thead>
+          <tr>
+            {headers.map((h) => (
+              <th key={h} className="bg-[#1B1B26] px-3.5 py-2.5 text-left font-display text-[12.5px] tracking-wide text-net">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} className="hover:[&>td]:bg-net/4">
+              {row.map((cell, j) => {
+                const isMono = cell !== null && typeof cell === 'object' && 'mono' in cell
+                const text = isMono ? (cell as { mono: true; text: string }).text : (cell as ReactNode)
+                return (
+                  <td key={j} className={'border-t border-line px-3.5 py-2.5' + (isMono ? ' font-mono text-[12.5px]' : '')}>
+                    {text}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

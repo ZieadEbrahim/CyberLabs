@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap');
+@import "tailwindcss";
+
+/*
+ * Premium dark-first palette (Linear/Vercel/Stripe-adjacent) — a single
+ * restrained indigo accent, softer near-black surfaces with a clear
+ * elevation ladder (bg -> surface -> surface2), desaturated semantic
+ * colors. These are the DEFAULTS (dark); see the `[data-theme="light"]`
+ * block below for the light-mode override of every one of these — since
+ * Tailwind v4 generates utilities that reference the custom property
+ * (`.text-net { color: var(--color-net) }`), redefining the variable is
+ * enough to re-theme the whole app with no per-component changes.
+ *
+ * The /admin section (see AdminLayout) shares these same tokens - only its
+ * layout (fixed sidebar) sets it apart, not a separate color language.
+ */
+@theme {
+  --color-bg: #0A0A0D;
+  --color-surface: #131318;
+  --color-surface2: #191921;
+  --color-line: #26262F;
+  --color-ink: #F1F1F4;
+  --color-muted: #8D8D98;
+  --color-net: #6C6FF5;
+  --color-redx: #F0555F;
+  --color-bluex: #5FA8F5;
+  --color-amberx: #E3A340;
+  --color-greenx: #3FC77E;
+  --color-well: #0D0D11;
+  --color-term: #06060A;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+}
+
+/* Not a color token, so it lives outside @theme — controls how visible the
+ * hero's soft background glow (see Home.tsx) is. A solid-color blur that
+ * looks like atmosphere on a dark background reads as a dirty smudge on a
+ * light one, so light mode dials it down to almost nothing. */
+:root {
+  --hero-glow-opacity: 0.22;
+}
+
+/* Light mode — toggled via a `data-theme` attribute on <html>, set by
+ * ThemeProvider (src/contexts/ThemeContext.tsx) and mirrored synchronously
+ * by the inline script in index.html so there's no flash of the wrong
+ * theme on load. Page background is a soft neutral gray (not flat white —
+ * that read as "noisy" next to white cards); surface2 (outer cards) is
+ * crisp white and surface (nested widgets one level down) sits a step
+ * below it, keeping the SAME relative ladder as dark mode
+ * (bg < surface < surface2 in lightness) so cards visibly pop off the
+ * page instead of blending into it, matching the GitHub/Linear/Stripe
+ * light-mode convention. `.term` stays dark even in light mode, matching
+ * the common convention of code/terminal blocks staying dark regardless
+ * of page theme. */
+:root[data-theme='light'] {
+  --color-bg: #F3F4F7;
+  --color-surface: #FAFBFC;
+  --color-surface2: #FFFFFF;
+  --color-line: #E3E5EA;
+  --color-ink: #14161B;
+  --color-muted: #5B6068;
+  --color-net: #4F52D6;
+  --color-redx: #DC3545;
+  --color-bluex: #2F80D6;
+  --color-amberx: #B7791F;
+  --color-greenx: #1E9E5A;
+  --color-well: #EEF0F3;
+  --color-term: #0F1115;
+  --hero-glow-opacity: 0.05;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-body); line-height: 1.65; margin: 0; transition: background-color .15s ease, color .15s ease; }
+::selection { background: color-mix(in srgb, var(--color-net) 28%, transparent); }
+
+/* ---------- top wire progress (functional scroll indicator only, no decoration) ---------- */
+.wire { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--color-line); z-index: 100; }
+.wire .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--color-net), var(--color-bluex)); transition: width .1s; }
+
+/* ---------- accordion reveal ---------- */
+@keyframes blockIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.task-body-inner > * { animation: blockIn .5s ease backwards; }
+.task-body-inner > *:nth-child(1) { animation-delay: .02s; }
+.task-body-inner > *:nth-child(2) { animation-delay: .08s; }
+.task-body-inner > *:nth-child(3) { animation-delay: .14s; }
+.task-body-inner > *:nth-child(4) { animation-delay: .2s; }
+.task-body-inner > *:nth-child(n+5) { animation-delay: .26s; }
+
+/* ---------- packet encapsulation nested boxes ---------- */
+.encap-nest { border: 2px solid; border-radius: 10px; padding: 24px 16px 16px; position: relative; }
+.encap-nest .encap-nest { margin-top: 0; }
+.encap-label { position: absolute; top: -11px; left: 14px; background: var(--color-surface2); padding: 0 8px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .05em; font-weight: 600; }
+.encap-nest.data { padding: 18px; text-align: center; font-family: var(--font-mono); font-size: 13px; color: var(--color-ink); background: var(--color-bg); }
+
+/* ---------- OSI stack ---------- */
+.osi-row { background: var(--color-surface2); border: 1px solid var(--color-line); border-left: 4px solid var(--row-color, var(--color-net)); border-radius: 8px; padding: 10px 14px; margin-top: 7px; }
+.osi-row:first-child { margin-top: 0; }
+
+/* ---------- flow steps (ARP / DORA / handshake) ---------- */
+.flow-step { position: relative; }
+.flow-step::before { content: ''; position: absolute; left: 15px; top: 34px; bottom: -20px; width: 2px; background: var(--color-line); }
+.flow-step:last-child::before { display: none; }
+
+/* ---------- terminal block ---------- */
+.term { background: var(--color-term); border: 1px solid var(--color-line); border-radius: 10px; padding: 14px 16px; font-family: var(--font-mono); font-size: 13px; overflow-x: auto; line-height: 1.75; }
+
+/* brief, functional feedback only (wrong-answer shake) — not ambient decoration */
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
