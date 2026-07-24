@@ -5,7 +5,7 @@ export default function Card({ children, className }: { children: ReactNode; cla
   return (
     <div
       className={cn(
-        'mt-3.5 rounded-lg border border-line bg-surface2 p-4.5 transition-colors hover:border-net/45',
+        'mt-4 rounded-xl border border-line bg-surface2 p-6 shadow-sm transition-colors hover:border-net/45',
         className,
       )}
     >

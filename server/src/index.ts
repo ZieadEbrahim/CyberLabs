@@ -16,6 +16,7 @@ import { groupResourcesRouter } from './routes/groupResources.ts'
 import { sandboxRouter } from './routes/sandbox.ts'
 import { attachSandboxWebSocket } from './sandbox/websocket.ts'
 import { reapOrphanedContainers } from './sandbox/manager.ts'
+import { winSandboxRouter } from './routes/winSandbox.ts'
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is not set — check server/.env')
@@ -60,6 +61,7 @@ app.use('/api/notes', notesRouter)
 app.use('/api/announcements', announcementsRouter)
 app.use('/api/group-resources', groupResourcesRouter)
 app.use('/api/sandbox', sandboxRouter)
+app.use('/api/win-sandbox', winSandboxRouter)
 app.use('/api', progressRouter)
 // Mounted before the more general '/api/admin' prefix — Express matches
 // route registration order, and these are more specific.

@@ -21,6 +21,7 @@ const ResourcesIndex = lazy(() => import('@/pages/ResourcesIndex'))
 const ResourceSessionPage = lazy(() => import('@/pages/ResourceSessionPage'))
 const Session1 = lazy(() => import('@/pages/Session1'))
 const Session2 = lazy(() => import('@/pages/Session2'))
+const Session3 = lazy(() => import('@/pages/Session3'))
 const Login = lazy(() => import('@/pages/Login'))
 const Signup = lazy(() => import('@/pages/Signup'))
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'))
@@ -45,11 +46,14 @@ const TITLES: Record<string, string> = {
   '/labs': 'Labs · CyberLabs',
   '/labs/session-1': 'Session 1 Labs · CyberLabs',
   '/labs/session-2': 'Session 2 Labs · CyberLabs',
+  '/labs/session-3': 'Session 3 Labs · CyberLabs',
   '/resources': 'Resources · CyberLabs',
   '/resources/session-1': 'Session 1 Resources · CyberLabs',
   '/resources/session-2': 'Session 2 Resources · CyberLabs',
+  '/resources/session-3': 'Session 3 Resources · CyberLabs',
   '/session-1': 'Session 1: Introduction to Networking · CyberLabs',
   '/session-2': 'Session 2: Linux Fundamentals & Core Command Line · CyberLabs',
+  '/session-3': 'Session 3: Windows Fundamentals & Privilege Escalation · CyberLabs',
   '/login': 'Sign In · CyberLabs',
   '/signup': 'Create Account · CyberLabs',
   '/forgot-password': 'Reset Password · CyberLabs',
@@ -156,6 +160,14 @@ function App() {
               element={
                 <RequireAuth>
                   <Session2 />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/session-3"
+              element={
+                <RequireAuth>
+                  <Session3 />
                 </RequireAuth>
               }
             />

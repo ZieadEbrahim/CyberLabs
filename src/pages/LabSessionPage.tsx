@@ -5,6 +5,8 @@ import Quiz from '@/components/content/Quiz'
 import FillInBlank from '@/components/content/FillInBlank'
 import SandboxTerminal from '@/components/content/SandboxTerminal'
 import SandboxTask from '@/components/content/SandboxTask'
+import WinSandboxTerminal from '@/components/content/WinSandboxTerminal'
+import Card from '@/components/content/Card'
 import SessionUnavailable from '@/components/content/SessionUnavailable'
 import PageLoader from '@/components/layout/PageLoader'
 import { useSessionVisibility } from '@/hooks/useSessionVisibility'
@@ -14,6 +16,7 @@ import type { QuizQuestion, FibQuestion } from '@/data/schemas'
 const SESSION_TITLES: Record<string, string> = {
   'session-1': 'Session 1 · Introduction to Networking',
   'session-2': 'Session 2 · Linux Fundamentals & Core Command Line',
+  'session-3': 'Session 3 · Windows Fundamentals & Privilege Escalation',
 }
 
 const QUIZ: QuizQuestion[] = [
@@ -105,7 +108,7 @@ function Session2Labs() {
       <SandboxTask taskId="s2-brute-force-ip" />
       <SandboxTask taskId="s2-hidden-backdoor" />
 
-      <div className="rounded-md border border-line bg-surface2 p-5.5">
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h2 className="font-display text-lg text-net">Command ↔ Description - Matching Game</h2>
         <p className="mt-1.5 max-w-[760px] text-[15px] text-muted">Flip two cards to match a command with what it does. Match all pairs in as few moves as possible.</p>
         <MatchGame pairs={[
@@ -120,7 +123,7 @@ function Session2Labs() {
         ]} />
       </div>
 
-      <div className="rounded-md border border-line bg-surface2 p-5.5">
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h3 className="flex items-center gap-2.5 font-display text-lg">Ice Breaker <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">3 QUESTIONS</span></h3>
         <p className="mt-1 text-sm text-muted">Zero stakes. Nothing here is graded or saved to a server - it's just a quick way to check what landed.</p>
         <div className="mt-4">
@@ -128,7 +131,7 @@ function Session2Labs() {
         </div>
       </div>
 
-      <div className="rounded-md border border-line bg-surface2 p-5.5">
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h3 className="flex items-center gap-2.5 font-display text-lg">Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">12 SHORT ANSWERS</span></h3>
         <p className="mt-1 text-sm text-muted">Same idea, but you type the answer this time instead of picking one. Still no pressure.</p>
         <div className="mt-4">
@@ -139,10 +142,130 @@ function Session2Labs() {
   )
 }
 
+const WINDOWS_QUIZ: QuizQuestion[] = [
+  { q: 'Which port does SMB use by default?', o: ['139', '445', '3389', '5985'], a: 1, w: 'SMB listens on 445 (139 is the older NetBIOS session port some legacy setups still use alongside it).' },
+  { q: 'Which command lists all running processes with their PID and memory usage?', o: ['tasklist', 'netstat', 'sc query', 'schtasks'], a: 0, w: 'tasklist enumerates every running process - taskkill is what terminates one by PID afterward.' },
+  { q: 'Which command forcibly terminates the process with PID 9999?', o: ['taskkill /PID 9999', 'taskkill /PID 9999 /F', 'del /PID 9999', 'sc stop 9999'], a: 1, w: 'The /F flag forces termination - without it, taskkill can fail against a process that ignores the polite request to close.' },
+  { q: 'Where are local account NTLM password hashes stored?', o: ['C:\\Windows\\System32\\config\\SAM', 'C:\\Windows\\System32\\drivers\\etc\\hosts', 'C:\\Users\\Public\\hashes.txt', 'C:\\ProgramData\\ntlm.dat'], a: 0, w: 'The SAM (Security Account Manager) database at System32\\config\\SAM holds local account NTLM hashes.' },
+  { q: 'What do we call authenticating with a captured NTLM hash instead of the plaintext password?', o: ['SMB Relay', 'Pass-the-Hash', 'Kerberoasting', 'DLL hijacking'], a: 1, w: 'Pass-the-Hash sends the hash itself through NTLM authentication - no cracking required.' },
+  { q: 'Which registry hive holds machine-wide settings, including SAM and SECURITY?', o: ['HKCU', 'HKLM', 'HKCR', 'HKU'], a: 1, w: 'HKEY_LOCAL_MACHINE (HKLM) is the machine-wide hive - HKCU is scoped to the currently logged-in user instead.' },
+  { q: 'Which registry key is a classic auto-start persistence location for the current user?', o: ['HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', 'HKLM\\SYSTEM\\CurrentControlSet\\Services', 'HKCR\\.exe', 'HKCC'], a: 0, w: "Anything placed in this user's Run key launches automatically on every login for that account." },
+  { q: "Which command shows a Windows service's binary path and run-as account?", o: ['sc query', 'sc qc <name>', 'sc start <name>', 'tasklist /svc'], a: 1, w: 'sc qc ("query config") reveals the full config, including BINARY_PATH_NAME and the account the service runs as.' },
+  { q: 'An unquoted service binary path containing spaces is exploitable because...', o: ['Windows always runs it as SYSTEM regardless of ACLs', 'Windows tries each space-delimited segment in turn as a possible executable', 'Services ignore file permissions entirely', 'It automatically disables UAC'], a: 1, w: 'Given C:\\Program Files\\My App\\svc.exe, Windows will try C:\\Program.exe first if it exists - a planted binary there wins the race.' },
+  { q: "Which whoami flag lists the current user's privilege tokens directly?", o: ['whoami /all', 'whoami /priv', 'whoami /user', 'whoami /groups'], a: 1, w: 'whoami /priv isolates just the privilege tokens - things like SeImpersonatePrivilege that can be a direct path to SYSTEM.' },
+  { q: 'Which command creates scheduled-task persistence that runs as SYSTEM at every login?', o: ['schtasks /create /tn "x" /tr payload.exe /sc onlogon /ru SYSTEM', 'net user SYSTEM /add', 'sc create SYSTEM', 'reg add SYSTEM'], a: 0, w: 'schtasks with /ru SYSTEM and /sc onlogon is the textbook persistence pattern - runs at full privilege on every login.' },
+  { q: 'Which command displays full IP configuration detail, including MAC address, for every adapter?', o: ['netstat -ano', 'ipconfig /all', 'tracert', 'ping -n 4'], a: 1, w: 'ipconfig /all gives the complete picture - plain ipconfig only shows the essentials.' },
+  { q: 'What does UAC do by default, even for a user in the Administrators group?', o: ['Blocks every admin action permanently', "Runs the account with a standard token until an action is explicitly elevated", 'Encrypts the SAM database', 'Disables the Registry entirely'], a: 1, w: "Even admin accounts run with a filtered, standard-level token by default - UAC is the prompt that raises it when something actually needs elevation." },
+  { q: "Which command adds user 'bob' to the local Administrators group?", o: ['net localgroup Administrators bob /add', 'net user Administrators bob /add', 'net group Administrators bob', 'sc create Administrators bob'], a: 0, w: 'net localgroup manages group membership; net user manages the account itself.' },
+  { q: 'Which of these is a real, unauthenticated SMBv1 remote code execution vulnerability?', o: ['PrintNightmare', 'EternalBlue (MS17-010)', 'Kerberoasting', 'Pass-the-Hash'], a: 1, w: 'EternalBlue (MS17-010) is the SMBv1 RCE behind WannaCry and NotPetya. PrintNightmare targets the Print Spooler instead.' },
+  { q: 'Which attrib flag hides a file from a plain dir listing?', o: ['+R', '+H', '+S', '+A'], a: 1, w: '+H sets the Hidden attribute. +R is read-only, +S is system, +A is the archive flag.' },
+  { q: 'What Windows service holds the AD database and handles domain authentication?', o: ['Domain Controller', 'Workgroup Server', 'RADIUS Server', 'DNS Forwarder'], a: 0, w: 'A Domain Controller hosts NTDS.dit and runs Kerberos/LDAP authentication for every domain-joined machine.' },
+  { q: 'Which attack requests a service ticket (TGS) for an SPN-linked account, then cracks it offline?', o: ['AS-REP Roasting', 'Kerberoasting', 'Pass-the-Hash', 'DCSync'], a: 1, w: "Kerberoasting targets service accounts specifically - any authenticated user can request a TGS for one, no admin rights required." },
+  { q: "Forging a TGT using the domain's krbtgt account hash is called a...", o: ['Silver Ticket', 'Golden Ticket', 'Pass-the-Ticket', 'AS-REP Roast'], a: 1, w: 'A Golden Ticket, forged with the krbtgt hash, grants domain-wide access as anyone and survives until krbtgt is rotated twice.' },
+  { q: 'Which AD abuse technique pulls password hashes directly from a Domain Controller by mimicking replication traffic?', o: ['DCSync', 'Kerberoasting', 'SMB Relay', 'LLMNR poisoning'], a: 0, w: 'DCSync abuses Replicating Directory Changes permissions to request password data as if it were another DC.' },
+  { q: 'Escalating from a standard domain user to Domain Admin is an example of...', o: ['Horizontal escalation', 'Vertical escalation', 'Lateral movement only', 'Privilege containment'], a: 1, w: "Vertical escalation moves up the privilege ladder - standard user to Domain Admin is the largest possible vertical jump in a domain." },
+  { q: "Compromising a coworker's account at the same privilege level to reach files your own account can't is called...", o: ['Vertical escalation', 'Privilege containment', 'Horizontal escalation', 'Token impersonation'], a: 2, w: 'Horizontal escalation moves sideways to a different account without necessarily climbing the privilege ladder at all.' },
+  { q: 'In the who-am-I / what-can-I-access / what\'s-different enumeration framework, which question should be answered first?', o: ["What's different here?", 'What can I access?', 'Who am I?', 'They can be done in any order'], a: 2, w: "Identity first - a service running as SYSTEM is only interesting once you know your own account's groups and privilege tokens well enough to judge whether you can actually influence it." },
+  { q: 'Which is more common in real-world Windows privilege escalation?', o: ['An unpatched kernel vulnerability with a CVE', 'A misconfiguration like a weak permission or stored password', 'Both are equally common', 'Neither - most systems are unescalatable'], a: 1, w: 'Misconfigurations (weak ACLs, stray credentials, bad service permissions) vastly outnumber exploitable kernel CVEs on a typical under-managed Windows estate.' },
+]
+
+const WINDOWS_FIB: FibQuestion[] = [
+  { q: 'What command lists every local user account on a Windows machine?', answer: 'net user' },
+  { q: 'What is the default port SMB listens on?', answer: '445' },
+  { q: 'What database stores local account NTLM password hashes?', answer: 'SAM' },
+  { q: 'What do we call authenticating with a captured NTLM hash instead of a password?', answer: 'pass-the-hash' },
+  { q: 'Which registry hive holds per-machine configuration, including SAM and SECURITY?', answer: 'HKLM' },
+  { q: "What command shows a Windows service's full configuration, including its binary path?", answer: 'sc qc' },
+  { q: "What whoami flag lists the current user's privilege tokens?", answer: '/priv' },
+  { q: 'What command schedules a task to run automatically, e.g. at logon?', answer: 'schtasks' },
+  { q: 'What attrib flag marks a file read-only?', answer: '+R' },
+  { q: 'What is the name of the Windows prompt asking for confirmation before an elevated action?', answer: 'UAC' },
+  { q: 'Which command maps a remote SMB share to a local drive letter?', answer: 'net use' },
+  { q: 'What is the name of the well-known SMBv1 remote code execution vulnerability patched by MS17-010?', answer: 'EternalBlue' },
+  { q: 'What is the top-level Active Directory container that forms a security boundary across domains?', answer: 'forest' },
+  { q: 'What is the name of the account whose password hash lets an attacker forge a Golden Ticket?', answer: 'krbtgt' },
+  { q: 'What free tool builds a graph of Active Directory attack paths from enumeration data?', answer: 'BloodHound' },
+  { q: 'What term describes escalating from a standard user up to SYSTEM or Domain Admin?', answer: 'vertical' },
+  { q: 'What term describes moving sideways to a different account at the same privilege level?', answer: 'horizontal' },
+  { q: 'What is the more common root cause of real Windows privesc: a misconfiguration or a CVE?', answer: 'misconfiguration' },
+]
+
+function Session3Labs() {
+  return (
+    <>
+      <WinSandboxTerminal />
+      <SandboxTask taskId="s3-whoami-priv" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-hidden-notes" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-leaked-ini" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-attrib-lockdown" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-icacls-check" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-service-enum" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-service-privesc" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-unquoted-path" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-registry-run-key" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-registry-persist" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-schtasks-persist" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-net-user-enum" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-net-localgroup" apiBase="/win-sandbox" />
+      <SandboxTask taskId="s3-tasklist-hunt" apiBase="/win-sandbox" />
+
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+        <h2 className="font-display text-lg text-net">Command ↔ Description - Matching Game</h2>
+        <p className="mt-1.5 max-w-[760px] text-[15px] text-muted">Flip two cards to match a Windows command with what it does. Match all pairs in as few moves as possible.</p>
+        <MatchGame pairs={[
+          ['sc qc', 'Show service config'],
+          ['whoami /priv', 'List privilege tokens'],
+          ['net user', 'List local users'],
+          ['reg query', 'Read registry keys'],
+          ['schtasks', 'Schedule a task'],
+          ['tasklist', 'List processes'],
+          ['netstat -ano', 'Show connections + PID'],
+          ['icacls', 'Show file permissions'],
+        ]} />
+      </div>
+
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+        <h3 className="flex items-center gap-2.5 font-display text-lg">Ice Breaker <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">24 QUESTIONS</span></h3>
+        <p className="mt-1 text-sm text-muted">Zero stakes. Nothing here is graded or saved to a server - it's just a quick way to check what landed.</p>
+        <div className="mt-4">
+          <Quiz id="s3-quiz" questions={WINDOWS_QUIZ} />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+        <h3 className="flex items-center gap-2.5 font-display text-lg">Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">18 SHORT ANSWERS</span></h3>
+        <p className="mt-1 text-sm text-muted">Same idea, but you type the answer this time instead of picking one. Still no pressure.</p>
+        <div className="mt-4">
+          <FillInBlank id="s3-fib" questions={WINDOWS_FIB} />
+        </div>
+      </div>
+
+      <Card>
+        <h3 className="flex items-center gap-2 font-display text-base text-net">Prefer a Real Machine? TryHackMe Windows Fundamentals</h3>
+        <p className="mt-1.5 text-sm text-muted">The shell above is scripted, not a real Windows box - a genuine per-student Windows VM is a different order of infrastructure than Session 02's real Linux container. These three free TryHackMe rooms run on an actual Windows VM if you want that too.</p>
+        <ul className="mt-3 flex flex-col gap-2 text-sm">
+          <li>
+            <a href="https://tryhackme.com/room/windowsfundamentals1xbx" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Windows Fundamentals 1</a>
+            <span className="text-muted"> - GUI, file system, UAC, Control Panel.</span>
+          </li>
+          <li>
+            <a href="https://tryhackme.com/room/windowsfundamentals2x0x" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Windows Fundamentals 2</a>
+            <span className="text-muted"> - System Configuration, Computer Management, CMD, the Registry.</span>
+          </li>
+          <li>
+            <a href="https://tryhackme.com/room/windowsfundamentals3xzx" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Windows Fundamentals 3</a>
+            <span className="text-muted"> - Security Center, Windows Update, Firewall, BitLocker.</span>
+          </li>
+        </ul>
+      </Card>
+    </>
+  )
+}
+
 function Session1Labs() {
   return (
     <>
-      <div className="rounded-md border border-line bg-surface2 p-5.5">
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h2 className="font-display text-lg text-net">Port ↔ Service - Matching Game</h2>
         <p className="mt-1.5 max-w-[760px] text-[15px] text-muted">Flip two cards to match a port with the service that runs on it. Match all pairs in as few moves as possible.</p>
         <MatchGame pairs={[
@@ -157,7 +280,7 @@ function Session1Labs() {
         ]} />
       </div>
 
-      <div className="rounded-md border border-line bg-surface2 p-5.5">
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h3 className="flex items-center gap-2.5 font-display text-lg">Ice Breaker <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">18 QUESTIONS</span></h3>
         <p className="mt-1 text-sm text-muted">Zero stakes. Nothing here is graded or saved to a server - it's just a quick way to check what landed.</p>
         <div className="mt-4">
@@ -165,7 +288,7 @@ function Session1Labs() {
         </div>
       </div>
 
-      <div className="rounded-md border border-line bg-surface2 p-5.5">
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h3 className="flex items-center gap-2.5 font-display text-lg">Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">12 SHORT ANSWERS</span></h3>
         <p className="mt-1 text-sm text-muted">Same idea, but you type the answer this time instead of picking one. Still no pressure.</p>
         <div className="mt-4">
@@ -196,17 +319,20 @@ export default function LabSessionPage() {
 
   return (
     <Layout sessionLabel="Labs">
-      <div className="mx-auto max-w-[900px] px-5.5 pt-14 pb-16">
+      <div className="mx-auto max-w-[1100px] px-5.5 pt-16 pb-20">
         <Link to="/labs" className="font-mono text-xs text-muted no-underline hover:text-net">
           ← All labs
         </Link>
-        <div className="mt-3 font-mono text-xs uppercase tracking-[2.5px] text-muted"># Labs</div>
-        <h1 className="mt-2.5 mb-6 font-display text-3xl font-bold">{title}</h1>
+        <div className="mt-3.5 font-mono text-[13px] uppercase tracking-[2.5px] text-muted"># Labs</div>
+        <h1 className="mt-3 mb-7 font-display text-4xl font-bold">{title}</h1>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           {sessionId === 'session-1' && <Session1Labs />}
           {sessionId === 'session-2' && <Session2Labs />}
-          {sessionId !== 'session-1' && sessionId !== 'session-2' && <p className="text-sm text-muted">No labs for this session yet.</p>}
+          {sessionId === 'session-3' && <Session3Labs />}
+          {sessionId !== 'session-1' && sessionId !== 'session-2' && sessionId !== 'session-3' && (
+            <p className="text-sm text-muted">No labs for this session yet.</p>
+          )}
         </div>
       </div>
     </Layout>

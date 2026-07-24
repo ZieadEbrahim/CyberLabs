@@ -43,6 +43,33 @@ export const SESSION_DEFS = [
       's2-chmod-750',
     ],
   },
+  // Graded against a *scripted* Windows shell (server/src/winSandbox), not a
+  // real container like Session 2's - Docker can't run Windows containers on
+  // this Linux host. Verified for real against that simulated VM state all
+  // the same, via server/src/routes/winSandbox.ts.
+  {
+    sessionId: 'session-3',
+    quizId: 's3-quiz',
+    quizTotal: 24,
+    secondaryId: 's3-fib',
+    secondaryTotal: 18,
+    sandboxTaskIds: [
+      's3-whoami-priv',
+      's3-hidden-notes',
+      's3-leaked-ini',
+      's3-attrib-lockdown',
+      's3-icacls-check',
+      's3-service-enum',
+      's3-service-privesc',
+      's3-unquoted-path',
+      's3-registry-run-key',
+      's3-registry-persist',
+      's3-schtasks-persist',
+      's3-net-user-enum',
+      's3-net-localgroup',
+      's3-tasklist-hunt',
+    ],
+  },
 ]
 
 export const TOTAL_QUESTIONS = SESSION_DEFS.reduce(

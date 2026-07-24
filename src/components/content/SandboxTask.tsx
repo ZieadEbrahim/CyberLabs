@@ -11,27 +11,28 @@ interface TaskInfo {
   completed: boolean
 }
 
-/** A practical task graded for real against the student's own sandbox
- *  container (server/src/routes/sandbox.ts execs a check command inside it -
- *  nothing here is a client-side answer check). Correct answers add real
- *  points to the leaderboard, same as a quiz/FIB question. */
-export default function SandboxTask({ taskId }: { taskId: string }) {
+/** A practical task graded for real against the student's own sandbox -
+ *  either a real Docker container (server/src/routes/sandbox.ts, `apiBase`
+ *  default `/sandbox`) or the scripted Windows shell (`/win-sandbox`) -
+ *  nothing here is a client-side answer check either way. Correct answers
+ *  add real points to the leaderboard, same as a quiz/FIB question. */
+export default function SandboxTask({ taskId, apiBase = '/sandbox' }: { taskId: string; apiBase?: string }) {
   const [info, setInfo] = useState<TaskInfo | null>(null)
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState<'correct' | 'incorrect' | null>(null)
   const [showHint, setShowHint] = useState(false)
 
   useEffect(() => {
-    apiGet<TaskInfo>(`/sandbox/tasks/${taskId}`)
+    apiGet<TaskInfo>(`${apiBase}/tasks/${taskId}`)
       .then(setInfo)
       .catch(() => {})
-  }, [taskId])
+  }, [taskId, apiBase])
 
   async function check() {
     setChecking(true)
     setResult(null)
     try {
-      const res = await apiPost<{ correct: boolean }>(`/sandbox/tasks/${taskId}/check`)
+      const res = await apiPost<{ correct: boolean }>(`${apiBase}/tasks/${taskId}/check`)
       setResult(res.correct ? 'correct' : 'incorrect')
       if (res.correct) setInfo((prev) => (prev ? { ...prev, completed: true } : prev))
     } catch {
@@ -46,9 +47,9 @@ export default function SandboxTask({ taskId }: { taskId: string }) {
   const done = info.completed || result === 'correct'
 
   return (
-    <div className="rounded-md border border-line bg-surface2 p-5.5">
-      <h3 className="flex flex-wrap items-center gap-2.5 font-display text-lg">
-        <ClipboardCheck aria-hidden="true" className="h-5 w-5 text-net" /> {info.title}
+    <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+      <h3 className="flex flex-wrap items-center gap-3 font-display text-xl">
+        <ClipboardCheck aria-hidden="true" className="h-5.5 w-5.5 text-net" /> {info.title}
         <span
           className={
             'rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider ' +
@@ -63,7 +64,7 @@ export default function SandboxTask({ taskId }: { taskId: string }) {
           <Zap aria-hidden="true" className="h-3 w-3" /> {info.points} pt{info.points === 1 ? '' : 's'}
         </span>
       </h3>
-      <p className="mt-2 max-w-[720px] text-sm text-muted">{info.instructions}</p>
+      <p className="mt-2.5 max-w-[760px] text-[15px] text-muted">{info.instructions}</p>
 
       {!showHint && (
         <button
@@ -75,14 +76,14 @@ export default function SandboxTask({ taskId }: { taskId: string }) {
         </button>
       )}
       {showHint && (
-        <p className="mt-3 flex items-start gap-1.5 rounded-md border border-net/25 bg-net/8 px-3 py-2 text-sm text-ink">
+        <p className="mt-3.5 flex items-start gap-2 rounded-lg border border-net/25 bg-net/8 px-4 py-3 text-sm text-ink">
           <Lightbulb aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-net" /> {info.hint}
         </p>
       )}
 
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4.5 flex items-center gap-3">
         {done ? (
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-greenx/40 bg-greenx/10 px-3.5 py-2 font-display text-sm text-greenx">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-greenx/40 bg-greenx/10 px-4 py-2.5 font-display text-sm text-greenx">
             <CheckCircle2 aria-hidden="true" className="h-4 w-4" /> Completed - points earned
           </span>
         ) : (
@@ -90,7 +91,7 @@ export default function SandboxTask({ taskId }: { taskId: string }) {
             type="button"
             onClick={check}
             disabled={checking}
-            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 font-display text-sm text-ink transition hover:border-net hover:text-net disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4.5 py-2.5 font-display text-sm text-ink transition hover:border-net hover:text-net disabled:opacity-60"
           >
             {checking ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <ClipboardCheck aria-hidden="true" className="h-4 w-4" />}
             {checking ? 'Checking your sandbox…' : 'Check'}

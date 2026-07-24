@@ -45,8 +45,8 @@ export default function MatchGame({ pairs }: { pairs: [string, string][] }) {
   }
 
   return (
-    <div className="game mt-4 rounded-md border border-line bg-surface2 p-5.5">
-      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+    <div className="game mt-4 rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
         {deck.map((c, i) => {
           const shown = c.done || flipped.includes(c.id)
           return (
@@ -66,14 +66,14 @@ export default function MatchGame({ pairs }: { pairs: [string, string][] }) {
           )
         })}
       </div>
-      <div className="mt-3 font-mono text-xs text-muted">
+      <div className="mt-3.5 font-mono text-[13px] text-muted">
         {matched === pairs.length ? (
           <span className="text-greenx">🎉 <b>All matched in {moves} moves!</b></span>
         ) : (
           <>Moves: <b className="text-net">{moves}</b> · Matched: <b className="text-net">{matched} / {pairs.length}</b></>
         )}
       </div>
-      <button onClick={restart} className="mt-3 rounded-lg border border-net px-3 py-1.5 font-display text-xs text-net">↺ New board</button>
+      <button onClick={restart} className="mt-3.5 rounded-lg border border-net px-3.5 py-2 font-display text-xs text-net">↺ New board</button>
     </div>
   )
 }

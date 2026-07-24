@@ -38,6 +38,7 @@ async function destroySession(userId: string) {
   clearTimeout(session.hardTimer)
   try {
     await session.container.remove({ force: true })
+    console.log(`[sandbox] destroyed container ${session.container.id.slice(0, 12)} for ${userId}`)
   } catch (err) {
     console.error('[sandbox] failed to remove container for', userId, err)
   }
@@ -98,9 +99,25 @@ export async function getOrCreateSession(userId: string): Promise<{ container: D
       CapAdd: ['SETUID', 'SETGID', 'DAC_OVERRIDE', 'CHOWN', 'FOWNER', 'AUDIT_WRITE'],
       ExtraHosts: ['sandbox:127.0.0.1'],
       AutoRemove: true,
+      // Belt-and-suspenders on top of the caps above: no core dumps (nothing
+      // to scrape memory contents from later), and low fd/process ceilings
+      // so a fork-bomb-adjacent script can't exhaust host-visible resources
+      // before PidsLimit even kicks in. NOT setting `no-new-privileges` here
+      // - it would block setuid entirely, which breaks the sudo/su escalation
+      // this sandbox exists to teach (s2-su-dash, s2-sudo-list, s2-privesc-flag
+      // all depend on it actually working). Not using ReadonlyRootfs either -
+      // the seeded practice/ files and every task's file-writing verify()
+      // check assume a writable home directory throughout the container's
+      // life, not just at build time.
+      Ulimits: [
+        { Name: 'core', Soft: 0, Hard: 0 },
+        { Name: 'nofile', Soft: 256, Hard: 256 },
+        { Name: 'nproc', Soft: 64, Hard: 64 },
+      ],
     },
   })
   await container.start()
+  console.log(`[sandbox] started container ${container.id.slice(0, 12)} for ${userId}`)
 
   const session: Session = {
     container,

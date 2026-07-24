@@ -48,3 +48,24 @@ export const verifyEmailLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many attempts. Please wait a few minutes and try again.' },
 })
+
+// Sandbox abuse throttles - apply to BOTH the real Docker sandbox
+// (routes/sandbox.ts) and the scripted Windows shell (routes/winSandbox.ts).
+// Starting/stopping has a real resource cost (spins up a container, or just
+// churn either way) so it gets the tighter bucket; exec/check calls are
+// cheap individually but still worth capping against a scripted loop.
+export const sandboxStartLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  limit: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many sandbox start/stop attempts. Please wait a few minutes and try again.' },
+})
+
+export const sandboxExecLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Slow down - too many commands sent in a short time.' },
+})

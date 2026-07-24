@@ -20,4 +20,5 @@ export interface SessionProgressDef {
 export const SESSION_PROGRESS: SessionProgressDef[] = [
   { id: 'session-1', href: '/session-1', quizId: 's1-quiz', quizTotal: 18, secondaryId: 's1-fib', secondaryTotal: 12, secondaryLabel: 'short answers', topicCount: 22, topicLabel: 'topics' },
   { id: 'session-2', href: '/session-2', quizId: 's2-quiz', quizTotal: 3, secondaryId: 's2-fib', secondaryTotal: 12, secondaryLabel: 'short answers', topicCount: 22, topicLabel: 'topics' },
+  { id: 'session-3', href: '/session-3', quizId: 's3-quiz', quizTotal: 24, secondaryId: 's3-fib', secondaryTotal: 18, secondaryLabel: 'short answers', topicCount: 17, topicLabel: 'topics' },
 ]

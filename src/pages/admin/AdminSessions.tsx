@@ -10,16 +10,23 @@ export default function AdminSessions() {
   const { sessions, reload } = useOutletContext<AdminOutletContext>()
   const { role } = useAuth()
   const [pending, setPending] = useState<string | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [newId, setNewId] = useState('')
   const [newTitle, setNewTitle] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   async function toggle(row: { id: string; visible: boolean }) {
+    setError(null)
     setPending(row.id)
-    await apiPatch(`/sessions/${row.id}`, { visible: !row.visible })
-    setPending(null)
-    reload()
+    try {
+      await apiPatch(`/sessions/${row.id}`, { visible: !row.visible })
+      await reload()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to update session visibility.')
+    } finally {
+      setPending(null)
+    }
   }
 
   async function onCreate(e: FormEvent) {
@@ -40,8 +47,16 @@ export default function AdminSessions() {
 
   async function remove(id: string) {
     if (!window.confirm(`Delete session "${id}"? This can't be undone.`)) return
-    await apiDelete(`/sessions/${id}`)
-    reload()
+    setError(null)
+    setDeletingId(id)
+    try {
+      await apiDelete(`/sessions/${id}`)
+      await reload()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Failed to delete session.')
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   return (
@@ -107,8 +122,9 @@ export default function AdminSessions() {
             {role === 'super_admin' && (
               <button
                 onClick={() => remove(s.id)}
+                disabled={deletingId === s.id}
                 title="Delete this session"
-                className="rounded-xl border border-line p-1.5 text-muted transition hover:border-redx hover:text-redx"
+                className="rounded-xl border border-line p-1.5 text-muted transition hover:border-redx hover:text-redx disabled:opacity-45"
               >
                 <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
               </button>

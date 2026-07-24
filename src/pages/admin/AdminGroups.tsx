@@ -77,6 +77,8 @@ function ResourcesEditor({ groupId, sessionId }: { groupId: string; sessionId: s
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   function load() {
     if (!sessionId) return
@@ -106,8 +108,16 @@ function ResourcesEditor({ groupId, sessionId }: { groupId: string; sessionId: s
   }
 
   async function onDelete(resourceId: string) {
-    await apiDelete(`/admin/groups/${groupId}/resources/${resourceId}`)
-    load()
+    setDeleteError(null)
+    setDeletingId(resourceId)
+    try {
+      await apiDelete(`/admin/groups/${groupId}/resources/${resourceId}`)
+      load()
+    } catch (err) {
+      setDeleteError(err instanceof ApiError ? err.message : 'Failed to delete resource.')
+    } finally {
+      setDeletingId(null)
+    }
   }
 
   return (
@@ -125,8 +135,9 @@ function ResourcesEditor({ groupId, sessionId }: { groupId: string; sessionId: s
               </div>
               <button
                 onClick={() => onDelete(r.id)}
+                disabled={deletingId === r.id}
                 title="Delete this resource"
-                className="flex-none rounded-lg p-1 text-muted transition hover:text-redx"
+                className="flex-none rounded-lg p-1 text-muted transition hover:text-redx disabled:opacity-45"
               >
                 <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
@@ -134,6 +145,7 @@ function ResourcesEditor({ groupId, sessionId }: { groupId: string; sessionId: s
           ))}
         </div>
       )}
+      {deleteError && <div className="mt-2 text-xs text-redx">{deleteError}</div>}
       <form onSubmit={onAdd} className="mt-2.5 flex flex-wrap items-end gap-2.5">
         <label className="flex flex-col gap-1 text-xs text-muted">
           Title
@@ -218,10 +230,17 @@ export default function AdminGroups() {
   }
 
   function copyCode(group: { id: string; code: string }) {
-    navigator.clipboard.writeText(group.code).then(() => {
-      setCopiedId(group.id)
-      setTimeout(() => setCopiedId((id) => (id === group.id ? null : id)), 1500)
-    })
+    navigator.clipboard.writeText(group.code).then(
+      () => {
+        setCopiedId(group.id)
+        setTimeout(() => setCopiedId((id) => (id === group.id ? null : id)), 1500)
+      },
+      () => {
+        // Clipboard API can reject (denied permission, insecure context) -
+        // fall back to a manual copy instead of the button silently doing nothing.
+        window.prompt('Copy this group code:', group.code)
+      },
+    )
   }
 
   return (

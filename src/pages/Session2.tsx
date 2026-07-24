@@ -92,7 +92,7 @@ export default function Session2() {
       />
       <SessionAnnouncement sessionId="session-2" />
 
-      <div className="mx-auto mt-5 max-w-[1180px] px-5.5">
+      <div className="mx-auto mt-5 max-w-[1320px] px-5.5">
         <div className="flex flex-wrap items-start gap-3 rounded-xl border border-bluex/35 bg-bluex/6 p-4">
           <Info aria-hidden="true" className="mt-0.5 h-4 w-4 flex-none text-bluex" />
           <div className="text-sm">
@@ -102,7 +102,7 @@ export default function Session2() {
         </div>
       </div>
 
-      <div className="mx-auto mt-5 max-w-[1180px] px-5.5">
+      <div className="mx-auto mt-5 max-w-[1320px] px-5.5">
         <div className="flex items-center justify-between font-mono text-xs text-muted">
           <span>Reading progress</span>
           <span>{openedIndices.size}/{TOC.length} sections</span>
@@ -112,8 +112,8 @@ export default function Session2() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-5.5 lg:flex-row lg:items-start">
-        <aside className="order-2 w-full flex-none lg:sticky lg:top-24 lg:order-1 lg:w-72">
+      <div className="mx-auto flex max-w-[1320px] flex-col gap-6 px-5.5 lg:flex-row lg:items-start">
+        <aside className="order-2 w-full flex-none lg:sticky lg:top-24 lg:order-1 lg:w-80">
           <div className="hidden lg:block">
             <SessionSidebarNav items={TOC} onJump={jumpTo} openedIndices={openedIndices} />
           </div>
@@ -121,7 +121,7 @@ export default function Session2() {
           <SessionNotes sessionId="session-2" />
         </aside>
 
-        <div className="order-1 min-w-0 max-w-[900px] flex-1 lg:order-2">
+        <div className="order-1 min-w-0 max-w-[1020px] flex-1 lg:order-2">
         <AccordionToolbar onExpandAll={expandAll} onCollapseAll={collapseAll} />
         <div className="lg:hidden">
           <SessionToc items={TOC} onJump={jumpTo} />

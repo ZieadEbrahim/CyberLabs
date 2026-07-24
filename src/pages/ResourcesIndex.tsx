@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
-import { Network, Terminal, ArrowRight, BookOpen } from 'lucide-react'
+import { Network, Terminal, ArrowRight, BookOpen, AppWindow } from 'lucide-react'
 import { useSessionVisibility } from '@/hooks/useSessionVisibility'
 
 const SESSIONS = [
   { id: 'session-1', title: 'Introduction to Networking', icon: Network, color: 'var(--color-net)', category: 'Networking' },
   { id: 'session-2', title: 'Linux Fundamentals & Core Command Line', icon: Terminal, color: 'var(--color-amberx)', category: 'Linux' },
+  { id: 'session-3', title: 'Windows Fundamentals & Privilege Escalation', icon: AppWindow, color: 'var(--color-bluex)', category: 'Windows' },
 ]
 
 export default function ResourcesIndex() {

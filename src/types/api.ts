@@ -12,6 +12,9 @@ export interface Profile {
   group_id: string | null
   last_login: string | null
   created_at: string
+  /** Only populated on the admin student list - your own /auth/me profile
+   *  doesn't need it since an unverified user can't log in in the first place. */
+  email_verified?: boolean
 }
 
 export interface Group {

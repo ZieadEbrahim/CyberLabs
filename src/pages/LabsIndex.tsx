@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
-import { Network, Terminal, ArrowRight, Zap } from 'lucide-react'
+import { Network, Terminal, ArrowRight, Zap, AppWindow } from 'lucide-react'
 import { SESSION_PROGRESS } from '@/data/progress'
 import { useSessionVisibility } from '@/hooks/useSessionVisibility'
 
 const SESSIONS = [
   { id: 'session-1', title: 'Introduction to Networking', icon: Network, color: 'var(--color-net)', difficulty: 'Beginner', category: 'Networking' },
   { id: 'session-2', title: 'Linux Fundamentals & Core Command Line', icon: Terminal, color: 'var(--color-amberx)', difficulty: 'Beginner', category: 'Linux' },
+  { id: 'session-3', title: 'Windows Fundamentals & Privilege Escalation', icon: AppWindow, color: 'var(--color-bluex)', difficulty: 'Intermediate', category: 'Windows' },
 ]
 
 export default function LabsIndex() {

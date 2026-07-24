@@ -36,3 +36,16 @@ export const CHMOD_NUMERIC_TABLE: (string | { mono: true; text: string })[][] = 
   [{ mono: true, text: 'chmod 755 file' }, 'Owner: all; group/others: read + execute'],
   [{ mono: true, text: 'chmod 644 file' }, 'Owner: read + write; group/others: read only'],
 ]
+
+export const WINDOWS_COMMANDS_TABLE: (string | { mono: true; text: string })[][] = [
+  [{ mono: true, text: 'dir /a' }, 'List files and folders, including hidden ones'],
+  [{ mono: true, text: 'tasklist / taskkill /PID x /F' }, 'List processes / force-kill one by PID'],
+  [{ mono: true, text: 'ipconfig /all / netstat -ano' }, 'Full network config / connections with owning PID'],
+  [{ mono: true, text: 'net user / net localgroup' }, 'Manage local users / group membership'],
+  [{ mono: true, text: 'whoami /priv' }, "Show the current user's privilege tokens"],
+  [{ mono: true, text: 'sc qc <name>' }, "Show a service's binary path and run-as account"],
+  [{ mono: true, text: 'reg query <key>' }, 'Read a registry key - check Run keys for persistence'],
+  [{ mono: true, text: 'schtasks /query /fo LIST /v' }, 'List scheduled tasks with run-as user and command'],
+  [{ mono: true, text: 'net view \\\\target / net use Z: \\\\srv\\share' }, 'Enumerate / mount an SMB share'],
+  [{ mono: true, text: 'icacls file' }, "Show a file's access control list"],
+]

@@ -124,11 +124,11 @@ export default function SandboxTerminal() {
   const isActive = status === 'connecting' || status === 'connected'
 
   return (
-    <div className="rounded-md border border-line bg-surface2 p-5.5">
-      <h3 className="flex items-center gap-2.5 font-display text-lg">
-        <TerminalSquare aria-hidden="true" className="h-5 w-5 text-net" /> Try It Yourself - Isolated Terminal
+    <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+      <h3 className="flex items-center gap-3 font-display text-xl">
+        <TerminalSquare aria-hidden="true" className="h-5.5 w-5.5 text-net" /> Try It Yourself - Isolated Terminal
       </h3>
-      <p className="mt-1.5 max-w-[720px] text-sm text-muted">
+      <p className="mt-2 max-w-[760px] text-[15px] text-muted">
         A real, isolated Linux shell - not a simulation. It runs commands for real, has no access to any network, and shuts
         down completely when you stop it or after a few minutes idle. Try the commands from this session directly.
       </p>

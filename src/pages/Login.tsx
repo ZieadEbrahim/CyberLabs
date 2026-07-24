@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
 import PageLoader from '@/components/layout/PageLoader'
-import Turnstile from '@/components/auth/Turnstile'
+import Turnstile, { type TurnstileHandle } from '@/components/auth/Turnstile'
 import Card from '@/components/ui/Card'
 import Input from '@/components/ui/Input'
 import Button from '@/components/ui/Button'
@@ -21,6 +21,7 @@ export default function Login() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const turnstileRef = useRef<TurnstileHandle>(null)
 
   if (loading) {
     return (
@@ -42,6 +43,10 @@ export default function Login() {
     setSubmitting(false)
     if (error) {
       setError(error)
+      // The token is single-use - without resetting, a retry reuses the
+      // stale one and gets a false "CAPTCHA verification failed" instead of
+      // the real reason for this failure.
+      turnstileRef.current?.reset()
       return
     }
     navigate(redirect, { replace: true })
@@ -91,7 +96,7 @@ export default function Login() {
               />
             </label>
 
-            <Turnstile onToken={setCaptchaToken} />
+            <Turnstile ref={turnstileRef} onToken={setCaptchaToken} />
 
             {error && <div className="text-sm text-redx">{error}</div>}
 

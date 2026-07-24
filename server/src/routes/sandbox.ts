@@ -4,6 +4,7 @@ import { requireAuth, type AuthedRequest } from '../middleware/auth.ts'
 import { getOrCreateSession, stopSession, execInSandbox } from '../sandbox/manager.ts'
 import { blockIfHidden } from '../lib/checkSessionVisible.ts'
 import { sessionIdForTask } from '../lib/sessionDefs.ts'
+import { sandboxStartLimiter, sandboxExecLimiter } from '../middleware/rateLimit.ts'
 
 export const sandboxRouter = Router()
 sandboxRouter.use(requireAuth)
@@ -11,7 +12,7 @@ sandboxRouter.use(requireAuth)
 // Separate from opening the WebSocket itself so the frontend gets a normal
 // JSON error (e.g. "at capacity") instead of having to interpret a raw WS
 // close code before a connection even exists.
-sandboxRouter.post('/start', async (req: AuthedRequest, res) => {
+sandboxRouter.post('/start', sandboxStartLimiter, async (req: AuthedRequest, res) => {
   const result = await getOrCreateSession(req.userId!)
   if ('error' in result) {
     res.status(503).json({ error: result.error })
@@ -20,7 +21,7 @@ sandboxRouter.post('/start', async (req: AuthedRequest, res) => {
   res.json({ ok: true })
 })
 
-sandboxRouter.post('/stop', async (req: AuthedRequest, res) => {
+sandboxRouter.post('/stop', sandboxStartLimiter, async (req: AuthedRequest, res) => {
   await stopSession(req.userId!)
   res.json({ ok: true })
 })
@@ -353,7 +354,7 @@ sandboxRouter.get('/tasks/:taskId', async (req: AuthedRequest, res) => {
   })
 })
 
-sandboxRouter.post('/tasks/:taskId/check', async (req: AuthedRequest, res) => {
+sandboxRouter.post('/tasks/:taskId/check', sandboxExecLimiter, async (req: AuthedRequest, res) => {
   const taskId = String(req.params.taskId)
   const task = TASKS[taskId]
   if (!task) {

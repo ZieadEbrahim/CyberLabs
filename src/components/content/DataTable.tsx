@@ -9,12 +9,12 @@ export default function DataTable({
   rows: (ReactNode | { mono: true; text: string })[][]
 }) {
   return (
-    <div className="mt-4 overflow-x-auto">
-      <table className="w-full border-collapse overflow-hidden rounded-md bg-surface2 text-sm">
+    <div className="mt-5 overflow-x-auto rounded-xl border border-line shadow-sm">
+      <table className="w-full border-collapse bg-surface2 text-[15px]">
         <thead>
           <tr>
             {headers.map((h) => (
-              <th key={h} className="bg-[#1B1B26] px-3.5 py-2.5 text-left font-display text-[12.5px] tracking-wide text-net">
+              <th key={h} className="bg-[#1B1B26] px-5 py-3.5 text-left font-display text-[13px] tracking-wide text-net">
                 {h}
               </th>
             ))}
@@ -27,7 +27,7 @@ export default function DataTable({
                 const isMono = cell !== null && typeof cell === 'object' && 'mono' in cell
                 const text = isMono ? (cell as { mono: true; text: string }).text : (cell as ReactNode)
                 return (
-                  <td key={j} className={'border-t border-line px-3.5 py-2.5' + (isMono ? ' font-mono text-[12.5px]' : '')}>
+                  <td key={j} className={'border-t border-line px-5 py-3.5' + (isMono ? ' font-mono text-[13px]' : '')}>
                     {text}
                   </td>
                 )

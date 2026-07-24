@@ -21,9 +21,9 @@ export default function SessionSidebarNav({
   openedIndices?: Set<number>
 }) {
   return (
-    <nav className="rounded-xl border border-line bg-surface2 p-3">
-      <div className="px-2 pb-2 font-mono text-[11px] uppercase tracking-[2px] text-muted"># Course Content</div>
-      <ol className="flex max-h-[45vh] flex-col gap-0.5 overflow-y-auto">
+    <nav className="rounded-xl border border-line bg-surface2 p-4 shadow-sm">
+      <div className="px-2.5 pb-2.5 font-mono text-[11px] uppercase tracking-[2px] text-muted"># Course Content</div>
+      <ol className="flex max-h-[45vh] flex-col gap-1 overflow-y-auto">
         {items.map((item, i) => {
           const done = openedIndices?.has(i)
           return (
@@ -31,11 +31,11 @@ export default function SessionSidebarNav({
               <button
                 type="button"
                 onClick={() => onJump(i)}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-muted no-underline transition hover:bg-net/6 hover:text-ink"
+                className="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-muted no-underline transition hover:bg-net/6 hover:text-ink"
               >
                 <span
                   className={cn(
-                    'flex h-5.5 w-5.5 flex-none items-center justify-center rounded-full border font-mono text-[10px]',
+                    'flex h-6 w-6 flex-none items-center justify-center rounded-full border font-mono text-[10.5px]',
                     done ? 'border-greenx bg-greenx/10 text-greenx' : 'border-line text-muted',
                   )}
                 >

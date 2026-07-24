@@ -3,18 +3,17 @@ import SessionCard from '@/components/content/SessionCard'
 import { SESSION_PROGRESS } from '@/data/progress'
 import { useOverallProgress } from '@/hooks/useSessionProgress'
 import { useSessionVisibility } from '@/hooks/useSessionVisibility'
-import { useAuth } from '@/contexts/AuthContext'
-import { Network as NetworkIcon, Terminal, Flame, Zap, ListChecks } from 'lucide-react'
+import { Network as NetworkIcon, Terminal, Flame, Zap, ListChecks, AppWindow } from 'lucide-react'
 
 const SESSIONS = [
   { n: '01', title: 'Introduction to Networking', icon: NetworkIcon, color: 'var(--color-net)', difficulty: 'Beginner' },
   { n: '02', title: 'Linux Fundamentals & Core Command Line', icon: Terminal, color: 'var(--color-amberx)', difficulty: 'Beginner' },
+  { n: '03', title: 'Windows Fundamentals & Privilege Escalation', icon: AppWindow, color: 'var(--color-bluex)', difficulty: 'Intermediate' },
 ]
 
 export default function SessionsIndex() {
   const { currentIndex, results } = useOverallProgress()
   const { isVisible, loading: visibilityLoading } = useSessionVisibility()
-  const { role } = useAuth()
 
   // A hidden session shouldn't leak its existence through the stats bar
   // either - while visibility is still loading, every index is assumed
@@ -77,7 +76,6 @@ export default function SessionsIndex() {
                 // session (including ones an admin has hidden) would flash
                 // visible for a moment before the real flags load in.
                 if (!isVisible(SESSION_PROGRESS[i].id)) return null
-                const locked = role !== 'admin' && role !== 'super_admin' && i > 0 && !results[i - 1].complete
                 return (
                   <SessionCard
                     key={s.n}
@@ -88,7 +86,6 @@ export default function SessionsIndex() {
                     difficulty={s.difficulty}
                     progressDef={SESSION_PROGRESS[i]}
                     isCurrent={i === currentIndex}
-                    locked={locked}
                   />
                 )
               })}

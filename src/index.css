@@ -113,7 +113,10 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
 .flow-step:last-child::before { display: none; }
 
 /* ---------- terminal block ---------- */
-.term { background: var(--color-term); border: 1px solid var(--color-line); border-radius: 10px; padding: 14px 16px; font-family: var(--font-mono); font-size: 13px; overflow-x: auto; line-height: 1.75; }
+/* Explicit light text color (not var(--color-ink)) - .term's background stays
+ * dark in both themes on purpose, but --color-ink flips dark in light mode,
+ * which would make plain (non-Hl/Dim/Prompt) text invisible against it. */
+.term { background: var(--color-term); border: 1px solid var(--color-line); border-radius: 12px; padding: 20px 24px; font-family: var(--font-mono); font-size: 13.5px; overflow-x: auto; line-height: 1.8; box-shadow: var(--shadow-sm); color: #E4E4E9; }
 
 /* brief, functional feedback only (wrong-answer shake) — not ambient decoration */
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
