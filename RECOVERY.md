@@ -3,14 +3,15 @@
 This repo is the code+config backup for 0xnull.site. If the current VPS is
 lost, here's how to stand the whole thing back up on a fresh one.
 
-**Read this warning first: this repo does NOT back up the database.**
+**This repo does NOT back up the database - a separate daily job does.**
 Everything in MySQL — every student account, every quiz/lab result, every
-group/instructor setup — lives only on the current VPS's Docker volume
-unless something else is backing it up. If there's no separate `mysqldump`
-backup somewhere, losing this VPS means losing all of that, no matter how
-current this repo is. Set up a real backup (a nightly cron `mysqldump` to
-S3/Backblaze/another host, or your hosting provider's snapshot feature) if
-that data actually matters to keep — this repo alone is not enough.
+group/instructor setup — is dumped, encrypted, and pushed daily to a
+dedicated private `CyberLabs-Backups` repo by `deploy/backup/backup-db.sh`
+(see `deploy/backup/README.md` for the full setup and the restore command).
+That backup is only decryptable with the `age` private key shown once at
+setup time and deliberately never stored on this server or in any repo — if
+that key was lost, the encrypted backups are permanently unreadable no
+matter how current this repo is.
 
 ## 1. Base packages on the new host
 
@@ -38,8 +39,10 @@ cp server/.env.example server/.env
 docker compose up -d
 set -a; source server/.env; set +a
 docker exec -i cyberlabs-mysql mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < server/db/schema.sql
-# restore your separate mysqldump backup here, if you have one - see the
-# warning above if you don't
+# Restore real data from the encrypted daily backup (see
+# deploy/backup/README.md's "Restoring from a backup" section for the full
+# decrypt + restore commands) - needs the age private key saved outside
+# this server. Skip this if you're fine starting with an empty database.
 npm run create-admin -- <email> <password> <username> super_admin
 ```
 

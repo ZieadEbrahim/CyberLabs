@@ -1,0 +1,5 @@
+# Installed via `crontab -e` for the 0xnull user (not a system-wide cron.d
+# file, since the script relies on this user's docker group membership and
+# git SSH config). Runs daily at 03:17 - off the hour to avoid piling onto
+# any other cron jobs that fire exactly on the hour.
+17 3 * * * /home/0xnull/cyberlabs-react/deploy/backup/backup-db.sh >> /home/0xnull/cyberlabs-backups.log 2>&1
