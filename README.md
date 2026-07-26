@@ -37,6 +37,16 @@ There's no UI for this — after an account has signed up and verified its email
 UPDATE users SET role = 'admin' WHERE email = 'someone@example.com';
 ```
 
+### Practice sandbox images
+
+The hands-on lab terminals (Session 2, Session 4) run inside real Docker containers, built from images that are **not** built automatically by anything in this repo — build them once on the host after cloning, and again any time their Dockerfile changes:
+```
+docker build -t cyberlabs-sandbox:latest sandbox/
+docker build -t cyberlabs-recon-attacker:latest recon-sandbox/attacker/
+docker build -t cyberlabs-recon-target:latest recon-sandbox/target/
+```
+Session 4's recon lab additionally needs a Docker network and a single shared "target" container — both are created automatically by the API on startup (`ensureReconInfra()` in `server/src/reconSandbox/manager.ts`) as long as `cyberlabs-recon-target:latest` has already been built; nothing manual is needed beyond the `docker build` above. Session 3's Windows lab is a scripted CMD interpreter (`server/src/winSandbox`), not a container, so it needs no image at all.
+
 ### Email
 
 Signup and password-reset links are sent via Nodemailer over SMTP, configured by the `SMTP_*` vars in `server/.env`. Until a relay is configured, links are only logged to the server console (`npm run server` output) — enough to test locally before wiring up a real provider (e.g. Resend, Brevo, Mailgun).

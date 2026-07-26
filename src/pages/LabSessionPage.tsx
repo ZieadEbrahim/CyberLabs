@@ -6,6 +6,7 @@ import FillInBlank from '@/components/content/FillInBlank'
 import SandboxTerminal from '@/components/content/SandboxTerminal'
 import SandboxTask from '@/components/content/SandboxTask'
 import WinSandboxTerminal from '@/components/content/WinSandboxTerminal'
+import ReconSandboxTerminal from '@/components/content/ReconSandboxTerminal'
 import Card from '@/components/content/Card'
 import SessionUnavailable from '@/components/content/SessionUnavailable'
 import PageLoader from '@/components/layout/PageLoader'
@@ -17,6 +18,7 @@ const SESSION_TITLES: Record<string, string> = {
   'session-1': 'Session 1 · Introduction to Networking',
   'session-2': 'Session 2 · Linux Fundamentals & Core Command Line',
   'session-3': 'Session 3 · Windows Fundamentals & Privilege Escalation',
+  'session-4': 'Session 4 · OSINT & Network Reconnaissance',
 }
 
 const QUIZ: QuizQuestion[] = [
@@ -262,6 +264,118 @@ function Session3Labs() {
   )
 }
 
+const RECON_QUIZ: QuizQuestion[] = [
+  { q: 'Which recon category has the lowest detection risk?', o: ['Active recon', 'Passive recon', 'Both are identical', 'Neither generates any risk'], a: 1, w: 'Passive recon uses public/third-party information only - the target never sees any of your traffic.' },
+  { q: 'Which of these is an example of active recon?', o: ['Reading WHOIS records', 'Checking Shodan', 'Running an Nmap scan', 'Browsing cached search results'], a: 2, w: 'Nmap sends real packets to the target - that direct interaction is what makes it active, not passive.' },
+  { q: 'What does the dig flag +norecurse do?', o: ['Forces a zone transfer', 'Asks a nameserver to answer only from its own data, not the full resolution chain', 'Randomizes the query source port', 'Queries every record type at once'], a: 1, w: '+norecurse asks one specific nameserver to answer only from what it already holds, rather than chasing the full resolution chain on your behalf.' },
+  { q: 'A DNS zone transfer (AXFR) should normally only succeed between...', o: ['Any two nameservers on the internet', "A domain's own trusted primary and secondary nameservers", 'A client and any public resolver', 'A web server and its CDN'], a: 1, w: "AXFR is meant to replicate a zone from a domain's primary to its own secondaries only - allowing it from anyone is a misconfiguration." },
+  { q: 'What kind of practice domain is zonetransfer.me?', o: ['A random company someone forgot to secure', 'An intentionally vulnerable domain built specifically for legal zone-transfer practice', 'A honeypot that reports scanners to police', "A domain that doesn't actually exist"], a: 1, w: 'zonetransfer.me is a real, legal, deliberately-misconfigured domain maintained specifically so students can practice AXFR safely.' },
+  { q: 'Which tool is built specifically for harvesting subdomains, emails, and hosts from public sources?', o: ['theHarvester', 'netcat', 'schtasks', 'icacls'], a: 0, w: 'theHarvester queries search engines and other public sources in one pass for exactly this kind of OSINT.' },
+  { q: 'Why is a forgotten dev/staging subdomain often high-value during recon?', o: ['It always has more RAM than production', "It's built for convenience rather than security, so it often skips the hardening production gets", 'Subdomains are never monitored by DNS providers', 'It always runs on a different, unpatchable OS'], a: 1, w: 'Dev/staging environments are built for speed and convenience - they routinely keep default credentials or verbose errors long after production is locked down.' },
+  { q: 'What does dig -x <ip> perform?', o: ['A zone transfer', 'A forward DNS lookup', 'A reverse PTR lookup - hostname from an IP', 'A subdomain brute force'], a: 2, w: 'The -x flag reverses the usual direction: given an IP, it asks what hostname is registered to it.' },
+  { q: 'Which Shodan filter narrows results to a specific open port?', o: ['host:', 'port:', 'service:', 'open:'], a: 1, w: 'port: is one of Shodan\'s composable filters - it combines with product:, os:, country:, and org: to narrow a search.' },
+  { q: 'Which of these tools extracts author/software metadata from a document?', o: ['exiftool', 'dnsrecon', 'smbclient', 'tracert'], a: 0, w: 'exiftool reads embedded metadata - author names, software versions, sometimes even file paths - out of documents and images.' },
+  { q: 'What does the Google Dork site:example.com filetype:pdf find?', o: ["Every subdomain of example.com", "PDF files indexed under example.com", 'Only PDFs uploaded in the last 24 hours', "Every employee's email address"], a: 1, w: 'filetype: restricts results to one file extension, combined here with site: to scope it to one domain.' },
+  { q: 'What is the key practical difference between ICMP and ARP host discovery?', o: ['ICMP is always faster', 'ARP is more reliable on the local LAN, since every device must answer it to communicate at all', 'ARP only works over the internet', 'ICMP cannot be blocked by a firewall'], a: 1, w: 'Every device on a LAN must respond to ARP to function at all, regardless of any firewall rule - ICMP echo is commonly blocked instead.' },
+  { q: 'Which Nmap scan type completes the full TCP three-way handshake?', o: ['SYN scan (-sS)', 'TCP connect scan (-sT)', 'UDP scan (-sU)', 'Ping scan (-sn)'], a: 1, w: 'A TCP connect scan finishes the whole handshake - it works without elevated privileges, unlike the half-open SYN scan.' },
+  { q: 'A port reported as "filtered" by Nmap means...', o: ["Nothing is listening, but the host responded", 'A firewall or ACL is blocking the probe - Nmap can\'t tell if anything is even there', 'The port is definitely open', 'The scan crashed'], a: 1, w: '"Filtered" specifically means Nmap got no useful response at all - it genuinely can\'t tell whether a service is behind that block.' },
+  { q: 'Why does a service banner matter to a pentester?', o: ["It's required to open any connection", 'The version string it reveals maps directly to known CVEs', 'It slows down the scan on purpose', 'Banners are purely cosmetic'], a: 1, w: "A banner's exact product and version string is often all that's needed to look up known vulnerabilities for that exact build." },
+  { q: 'Anonymous FTP access being enabled is best described as...', o: ['A required feature of the FTP protocol', 'A misconfiguration - a real finding with a real fix, not a hypothetical', 'Something that only matters on Windows', 'Impossible to detect during recon'], a: 1, w: 'Anonymous login is off by default in most FTP servers for a reason - when it\'s on, it\'s almost always a misconfiguration worth flagging and fixing.' },
+  { q: 'What does CVSS score 9.0-10.0 correspond to?', o: ['Low', 'Medium', 'High', 'Critical'], a: 3, w: 'CVSS bands run Low (0.1-3.9), Medium (4.0-6.9), High (7.0-8.9), and Critical (9.0-10.0).' },
+  { q: 'A CVE identifier is best described as...', o: ['A working exploit for a vulnerability', 'A unique name for one publicly disclosed vulnerability, not an exploit itself', 'A CVSS score', 'A type of firewall rule'], a: 1, w: 'A CVE is just an agreed-upon identifier so every advisory, patch, and report can reference the exact same disclosed issue - it grants no permission to exploit anything.' },
+  { q: 'In the vulnerability research workflow, what comes right after finding a version from a banner?', o: ['Immediately run a public exploit against it', 'Search a CVE database for that version', 'Delete the finding - banners are unreliable', 'Skip straight to writing the report'], a: 1, w: 'Version → search a CVE database → read the advisory and CVSS score → assess real risk → recommend the fix - in that order, every time.' },
+  { q: 'In a professional recon report, which section holds prioritized, actionable remediation?', o: ['Target Information', 'Hosts Identified', 'Recommendations', 'Open Ports'], a: 2, w: 'Recommendations is the final section - concrete, prioritized fixes, not just a repeat of "patch everything."' },
+]
+
+const RECON_FIB: FibQuestion[] = [
+  { q: 'What single word describes recon that never makes direct contact with the target?', answer: 'passive' },
+  { q: 'What is the name for an unauthorized-but-successful full DNS zone copy?', answer: 'zone transfer' },
+  { q: 'What tool harvests subdomains, hosts, and emails from public sources in one pass?', answer: 'theHarvester' },
+  { q: 'What dig flag performs a reverse lookup from an IP to a hostname?', answer: '-x' },
+  { q: 'What Shodan filter narrows results to one specific open port?', answer: 'port:' },
+  { q: 'What Nmap flag performs host discovery only, without scanning any ports?', answer: '-sn' },
+  { q: 'What Nmap flag adds service/version detection to a scan?', answer: '-sV' },
+  { q: 'What single word describes a port state where a firewall is blocking the probe entirely?', answer: 'filtered' },
+  { q: 'What tool reads embedded author/software metadata out of a document or image?', answer: 'exiftool' },
+  { q: 'What does the acronym CVE stand for?', answer: 'Common Vulnerabilities and Exposures' },
+  { q: 'What is the minimum CVSS score for the "Critical" severity band?', answer: '9.0' },
+  { q: 'What authoritative database (run by NIST) publishes CVE and CVSS data?', answer: 'NVD' },
+  { q: 'What is the name of the real, legal, intentionally-vulnerable domain used to practice zone transfers?', answer: 'zonetransfer.me' },
+  { q: 'What is the final section of a professional recon report called?', answer: 'Recommendations' },
+]
+
+function Session4Labs() {
+  return (
+    <>
+      <Card>
+        <h2 className="flex items-center gap-2 font-display text-lg text-net">Engagement Brief</h2>
+        <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm text-muted sm:grid-cols-2">
+          <p><b className="text-ink">Client:</b> Meridian Logistics (fictional)</p>
+          <p><b className="text-ink">Scope:</b> One authorized host - {' '}<code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">172.30.0.10</code>{' '} - internal segment only, nothing else in range</p>
+          <p><b className="text-ink">Engagement window:</b> This lab session</p>
+          <p><b className="text-ink">Rules of engagement:</b> authorized lab target only, document every command and its real output as evidence</p>
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          You've been brought in to run the reconnaissance phase of a network penetration test. You have one IP, no other
+          information, and no shortcuts - everything from here follows the same order a real engagement does: confirm the
+          host is alive, scan its ports, enumerate what's listening, grab banners, then exploit the misconfigurations those
+          steps turn up. Each task below checks the actual command output saved in your own terminal, exactly like a
+          findings report would - not a guessed answer.
+        </p>
+      </Card>
+      <ReconSandboxTerminal />
+      <SandboxTask taskId="s4-host-alive" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-port-scan" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-ftp-banner" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-ssh-banner" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-http-server-header" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-ftp-anonymous-flag" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-http-robots-flag" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-smb-share-flag" apiBase="/recon-sandbox" />
+
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+        <h2 className="font-display text-lg text-net">Term ↔ Meaning - Matching Game</h2>
+        <p className="mt-1.5 max-w-[760px] text-[15px] text-muted">Flip two cards to match a recon term or tool with what it does. Match all pairs in as few moves as possible.</p>
+        <MatchGame pairs={[
+          ['dig -x', 'Reverse PTR lookup'],
+          ['nmap -sn', 'Host discovery only'],
+          ['nmap -sV', 'Version detection'],
+          ['theHarvester', 'Subdomain/email harvesting'],
+          ['exiftool', 'Document metadata'],
+          ['AXFR', 'Zone transfer'],
+          ['CVSS', 'Severity scoring'],
+          ['Shodan', 'Internet-wide device search'],
+        ]} />
+      </div>
+
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+        <h3 className="flex items-center gap-2.5 font-display text-lg">Ice Breaker <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">20 QUESTIONS</span></h3>
+        <p className="mt-1 text-sm text-muted">Zero stakes. Nothing here is graded or saved to a server - it's just a quick way to check what landed.</p>
+        <div className="mt-4">
+          <Quiz id="s4-quiz" questions={RECON_QUIZ} />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
+        <h3 className="flex items-center gap-2.5 font-display text-lg">Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">14 SHORT ANSWERS</span></h3>
+        <p className="mt-1 text-sm text-muted">Same idea, but you type the answer this time instead of picking one. Still no pressure.</p>
+        <div className="mt-4">
+          <FillInBlank id="s4-fib" questions={RECON_FIB} />
+        </div>
+      </div>
+
+      <Card>
+        <h3 className="flex items-center gap-2 font-display text-base text-net">Where the Target's Service Profile Comes From</h3>
+        <p className="mt-1.5 text-sm text-muted">
+          The target runs real FTP, SSH, HTTP, and SMB packages on real Debian - not scripted output - so exact version
+          strings may differ slightly from this session's illustrative nmap example (vsFTPd 3.0.3 / OpenSSH 8.2p1 / Apache
+          2.4.41). Port 3306 stays closed because nothing is installed to listen there, exactly like the example.
+        </p>
+      </Card>
+    </>
+  )
+}
+
 function Session1Labs() {
   return (
     <>
@@ -330,7 +444,8 @@ export default function LabSessionPage() {
           {sessionId === 'session-1' && <Session1Labs />}
           {sessionId === 'session-2' && <Session2Labs />}
           {sessionId === 'session-3' && <Session3Labs />}
-          {sessionId !== 'session-1' && sessionId !== 'session-2' && sessionId !== 'session-3' && (
+          {sessionId === 'session-4' && <Session4Labs />}
+          {sessionId !== 'session-1' && sessionId !== 'session-2' && sessionId !== 'session-3' && sessionId !== 'session-4' && (
             <p className="text-sm text-muted">No labs for this session yet.</p>
           )}
         </div>

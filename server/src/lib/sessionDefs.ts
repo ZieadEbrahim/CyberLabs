@@ -1,11 +1,20 @@
 // Mirrors src/data/progress.ts's SESSION_PROGRESS quizTotal/secondaryTotal —
 // duplicated rather than imported since the server has no business pulling
-// in frontend code. Only the totals are needed here (not id/href/labels).
+// in frontend code. Only the totals are needed here (not href/labels).
 // sandboxTaskIds: practical tasks verified for real inside a student's
 // Session 2 sandbox terminal (server/src/routes/sandbox.ts) - worth 1 point
 // each, same as a correct quiz/FIB answer.
+//
+// `title` here is the ONE canonical source of truth for a session's display
+// name server-side - server/src/routes/sessions.ts's GET handler upserts
+// every entry below into the `sessions` table on every read, so forgetting
+// to touch this file when adding a new session breaks scoring immediately
+// (loud), rather than the session just silently never showing up in
+// Admin > Sessions until someone manually re-runs server/db/schema.sql or
+// fills in the admin "Add session" form by hand (quiet - this is exactly
+// what happened to session-3 before this comment was written).
 export const SESSION_DEFS = [
-  { sessionId: 'session-1', quizId: 's1-quiz', quizTotal: 18, secondaryId: 's1-fib', secondaryTotal: 12, sandboxTaskIds: [] as string[] },
+  { sessionId: 'session-1', title: 'Introduction to Networking', quizId: 's1-quiz', quizTotal: 18, secondaryId: 's1-fib', secondaryTotal: 12, sandboxTaskIds: [] as string[] },
   {
     // quizTotal dropped from 20 to 3 - most of the original multiple-choice
     // quiz became real terminal tasks below instead. The 3 that stayed
@@ -14,6 +23,7 @@ export const SESSION_DEFS = [
     // running as PID 1, no network, and no way to reboot the container
     // mid-check.
     sessionId: 'session-2',
+    title: 'Linux Fundamentals & Core Command Line',
     quizId: 's2-quiz',
     quizTotal: 3,
     secondaryId: 's2-fib',
@@ -49,6 +59,7 @@ export const SESSION_DEFS = [
   // the same, via server/src/routes/winSandbox.ts.
   {
     sessionId: 'session-3',
+    title: 'Windows Fundamentals & Privilege Escalation',
     quizId: 's3-quiz',
     quizTotal: 24,
     secondaryId: 's3-fib',
@@ -68,6 +79,28 @@ export const SESSION_DEFS = [
       's3-net-user-enum',
       's3-net-localgroup',
       's3-tasklist-hunt',
+    ],
+  },
+  // Graded against a real, network-capable Docker container (server/src/reconSandbox)
+  // scanning a second, shared, isolated "target" container on a private bridge
+  // network - a real IP, real nmap/curl/smbclient output, not a simulation like
+  // Session 3's scripted Windows shell. See server/src/routes/reconSandbox.ts.
+  {
+    sessionId: 'session-4',
+    title: 'OSINT & Network Reconnaissance',
+    quizId: 's4-quiz',
+    quizTotal: 20,
+    secondaryId: 's4-fib',
+    secondaryTotal: 14,
+    sandboxTaskIds: [
+      's4-host-alive',
+      's4-port-scan',
+      's4-ftp-banner',
+      's4-ssh-banner',
+      's4-http-server-header',
+      's4-ftp-anonymous-flag',
+      's4-http-robots-flag',
+      's4-smb-share-flag',
     ],
   },
 ]

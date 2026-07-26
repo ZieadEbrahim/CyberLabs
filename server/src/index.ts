@@ -17,6 +17,9 @@ import { sandboxRouter } from './routes/sandbox.ts'
 import { attachSandboxWebSocket } from './sandbox/websocket.ts'
 import { reapOrphanedContainers } from './sandbox/manager.ts'
 import { winSandboxRouter } from './routes/winSandbox.ts'
+import { reconSandboxRouter } from './routes/reconSandbox.ts'
+import { attachReconSandboxWebSocket } from './reconSandbox/websocket.ts'
+import { ensureReconInfra } from './reconSandbox/manager.ts'
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is not set — check server/.env')
@@ -62,6 +65,7 @@ app.use('/api/announcements', announcementsRouter)
 app.use('/api/group-resources', groupResourcesRouter)
 app.use('/api/sandbox', sandboxRouter)
 app.use('/api/win-sandbox', winSandboxRouter)
+app.use('/api/recon-sandbox', reconSandboxRouter)
 app.use('/api', progressRouter)
 // Mounted before the more general '/api/admin' prefix — Express matches
 // route registration order, and these are more specific.
@@ -80,4 +84,6 @@ const server = app.listen(port, () => {
 })
 
 attachSandboxWebSocket(server)
+attachReconSandboxWebSocket(server)
 reapOrphanedContainers().catch((err) => console.error('[sandbox] startup reap failed:', err))
+ensureReconInfra().catch((err) => console.error('[recon-sandbox] startup init failed:', err))

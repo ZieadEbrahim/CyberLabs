@@ -131,6 +131,11 @@ CREATE TABLE IF NOT EXISTS activity_log (
 
 -- Lightweight metadata for the admin visibility toggle. Soft UI hide only —
 -- the SPA still ships every session page's code to every client regardless.
+-- This seed list is also kept fresh automatically at runtime — every GET
+-- /api/sessions upserts every entry from server/src/lib/sessionDefs.ts's
+-- SESSION_DEFS (the same canonical list scoring depends on) before reading,
+-- so a newly added session can never go missing from Admin > Sessions again
+-- even if this file itself isn't re-run against an existing database.
 CREATE TABLE IF NOT EXISTS sessions (
   id VARCHAR(32) PRIMARY KEY,
   title VARCHAR(255) NOT NULL,
@@ -140,7 +145,9 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 INSERT IGNORE INTO sessions (id, title) VALUES
   ('session-1', 'Introduction to Networking'),
-  ('session-2', 'Linux Fundamentals & Core Command Line');
+  ('session-2', 'Linux Fundamentals & Core Command Line'),
+  ('session-3', 'Windows Fundamentals & Privilege Escalation'),
+  ('session-4', 'OSINT & Network Reconnaissance');
 
 -- One private row per (user, session) - a student's own scratchpad. No route
 -- ever accepts a target user id here; every query is scoped to the caller's

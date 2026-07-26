@@ -15,13 +15,17 @@ const ProfileAchievements = lazy(() => import('@/pages/profile/ProfileAchievemen
 const ProfileLeaderboard = lazy(() => import('@/pages/profile/ProfileLeaderboard'))
 const ProfileSettings = lazy(() => import('@/pages/profile/ProfileSettings'))
 const SessionsIndex = lazy(() => import('@/pages/SessionsIndex'))
+const SessionsDomainPage = lazy(() => import('@/pages/SessionsDomainPage'))
 const LabsIndex = lazy(() => import('@/pages/LabsIndex'))
+const LabsDomainPage = lazy(() => import('@/pages/LabsDomainPage'))
 const LabSessionPage = lazy(() => import('@/pages/LabSessionPage'))
 const ResourcesIndex = lazy(() => import('@/pages/ResourcesIndex'))
+const ResourcesDomainPage = lazy(() => import('@/pages/ResourcesDomainPage'))
 const ResourceSessionPage = lazy(() => import('@/pages/ResourceSessionPage'))
 const Session1 = lazy(() => import('@/pages/Session1'))
 const Session2 = lazy(() => import('@/pages/Session2'))
 const Session3 = lazy(() => import('@/pages/Session3'))
+const Session4 = lazy(() => import('@/pages/Session4'))
 const Login = lazy(() => import('@/pages/Login'))
 const Signup = lazy(() => import('@/pages/Signup'))
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword'))
@@ -43,17 +47,26 @@ const TITLES: Record<string, string> = {
   '/profile/leaderboard': 'Leaderboard · CyberLabs',
   '/profile/settings': 'Settings · CyberLabs',
   '/sessions': 'Sessions · CyberLabs',
+  '/sessions/domain1': 'Domain 1: Basics · CyberLabs',
+  '/sessions/domain2': 'Domain 2: Network Pentest · CyberLabs',
   '/labs': 'Labs · CyberLabs',
+  '/labs/domain1': 'Domain 1: Basics · Labs · CyberLabs',
+  '/labs/domain2': 'Domain 2: Network Pentest · Labs · CyberLabs',
   '/labs/session-1': 'Session 1 Labs · CyberLabs',
   '/labs/session-2': 'Session 2 Labs · CyberLabs',
   '/labs/session-3': 'Session 3 Labs · CyberLabs',
+  '/labs/session-4': 'Session 4 Labs · CyberLabs',
   '/resources': 'Resources · CyberLabs',
+  '/resources/domain1': 'Domain 1: Basics · Resources · CyberLabs',
+  '/resources/domain2': 'Domain 2: Network Pentest · Resources · CyberLabs',
   '/resources/session-1': 'Session 1 Resources · CyberLabs',
   '/resources/session-2': 'Session 2 Resources · CyberLabs',
   '/resources/session-3': 'Session 3 Resources · CyberLabs',
+  '/resources/session-4': 'Session 4 Resources · CyberLabs',
   '/session-1': 'Session 1: Introduction to Networking · CyberLabs',
   '/session-2': 'Session 2: Linux Fundamentals & Core Command Line · CyberLabs',
   '/session-3': 'Session 3: Windows Fundamentals & Privilege Escalation · CyberLabs',
+  '/session-4': 'Session 4: OSINT & Network Reconnaissance · CyberLabs',
   '/login': 'Sign In · CyberLabs',
   '/signup': 'Create Account · CyberLabs',
   '/forgot-password': 'Reset Password · CyberLabs',
@@ -115,11 +128,49 @@ function App() {
                 </RequireAuth>
               }
             />
+            {/* Literal paths (not a /sessions/:domainId dynamic route) - domainIndex
+                is passed directly per-route rather than parsed from the URL. */}
+            <Route
+              path="/sessions/domain1"
+              element={
+                <RequireAuth>
+                  <SessionsDomainPage domainIndex={0} />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/sessions/domain2"
+              element={
+                <RequireAuth>
+                  <SessionsDomainPage domainIndex={1} />
+                </RequireAuth>
+              }
+            />
             <Route
               path="/labs"
               element={
                 <RequireAuth>
                   <LabsIndex />
+                </RequireAuth>
+              }
+            />
+            {/* Literal domain routes, registered alongside /labs/:sessionId below -
+                React Router ranks a literal path segment ("domain1") above a
+                dynamic one (":sessionId") for the same position, so these never
+                collide with an actual session id. */}
+            <Route
+              path="/labs/domain1"
+              element={
+                <RequireAuth>
+                  <LabsDomainPage domainIndex={0} />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/labs/domain2"
+              element={
+                <RequireAuth>
+                  <LabsDomainPage domainIndex={1} />
                 </RequireAuth>
               }
             />
@@ -136,6 +187,22 @@ function App() {
               element={
                 <RequireAuth>
                   <ResourcesIndex />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/resources/domain1"
+              element={
+                <RequireAuth>
+                  <ResourcesDomainPage domainIndex={0} />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/resources/domain2"
+              element={
+                <RequireAuth>
+                  <ResourcesDomainPage domainIndex={1} />
                 </RequireAuth>
               }
             />
@@ -168,6 +235,14 @@ function App() {
               element={
                 <RequireAuth>
                   <Session3 />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/session-4"
+              element={
+                <RequireAuth>
+                  <Session4 />
                 </RequireAuth>
               }
             />

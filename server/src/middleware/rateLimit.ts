@@ -49,11 +49,12 @@ export const verifyEmailLimiter = rateLimit({
   message: { error: 'Too many attempts. Please wait a few minutes and try again.' },
 })
 
-// Sandbox abuse throttles - apply to BOTH the real Docker sandbox
-// (routes/sandbox.ts) and the scripted Windows shell (routes/winSandbox.ts).
-// Starting/stopping has a real resource cost (spins up a container, or just
-// churn either way) so it gets the tighter bucket; exec/check calls are
-// cheap individually but still worth capping against a scripted loop.
+// Sandbox abuse throttles - apply to the real Docker sandbox (routes/sandbox.ts),
+// the scripted Windows shell (routes/winSandbox.ts), and the recon lab's
+// attacker containers (routes/reconSandbox.ts). Starting/stopping has a real
+// resource cost (spins up a container, or just churn either way) so it gets
+// the tighter bucket; exec/check calls are cheap individually but still
+// worth capping against a scripted loop.
 export const sandboxStartLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
   limit: 15,

@@ -1,6 +1,7 @@
 import { Router, type Response, type NextFunction } from 'express'
 import { pool } from '../db.ts'
 import { requireAuth, requireAdmin, type AuthedRequest } from '../middleware/auth.ts'
+import { SESSION_DEFS } from '../lib/sessionDefs.ts'
 
 export const sessionsRouter = Router()
 
@@ -17,7 +18,21 @@ function requireSuperAdmin(req: AuthedRequest, res: Response, next: NextFunction
   })
 }
 
+// Self-healing: every known session from SESSION_DEFS (server/src/lib/sessionDefs.ts,
+// the same file scoring already depends on) is upserted here before every
+// read, rather than relying on server/db/schema.sql's one-time INSERT IGNORE
+// seed staying in sync by hand. Forgetting to add a new session to
+// SESSION_DEFS already breaks scoring loudly - this just makes sure it can
+// no longer ALSO go quietly missing from Admin > Sessions the way session-3
+// did before this existed. INSERT IGNORE only ever creates a missing row -
+// it never touches visible/title on a row an admin already customized.
 sessionsRouter.get('/', requireAuth, async (_req, res) => {
+  for (const def of SESSION_DEFS) {
+    await pool.query('INSERT IGNORE INTO sessions (id, title) VALUES (:id, :title)', {
+      id: def.sessionId,
+      title: def.title,
+    })
+  }
   const [rows] = await pool.query('SELECT id, title, visible FROM sessions')
   // MySQL's TINYINT(1) comes back from mysql2 as a JS number (0/1), not a
   // boolean — cast explicitly so the API contract matches SessionRow.

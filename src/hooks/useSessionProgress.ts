@@ -26,7 +26,8 @@ export function useOverallProgress() {
   const s1 = useSessionProgress(SESSION_PROGRESS[0])
   const s2 = useSessionProgress(SESSION_PROGRESS[1])
   const s3 = useSessionProgress(SESSION_PROGRESS[2])
-  const results = [s1, s2, s3]
+  const s4 = useSessionProgress(SESSION_PROGRESS[3])
+  const results = [s1, s2, s3, s4]
   const completedCount = results.filter((r) => r.complete).length
 
   // "Current" session = the one to point a resume/continue CTA at:

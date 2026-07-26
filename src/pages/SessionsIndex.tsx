@@ -1,15 +1,11 @@
+import { Link } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
-import SessionCard from '@/components/content/SessionCard'
 import { SESSION_PROGRESS } from '@/data/progress'
 import { useOverallProgress } from '@/hooks/useSessionProgress'
 import { useSessionVisibility } from '@/hooks/useSessionVisibility'
-import { Network as NetworkIcon, Terminal, Flame, Zap, ListChecks, AppWindow } from 'lucide-react'
-
-const SESSIONS = [
-  { n: '01', title: 'Introduction to Networking', icon: NetworkIcon, color: 'var(--color-net)', difficulty: 'Beginner' },
-  { n: '02', title: 'Linux Fundamentals & Core Command Line', icon: Terminal, color: 'var(--color-amberx)', difficulty: 'Beginner' },
-  { n: '03', title: 'Windows Fundamentals & Privilege Escalation', icon: AppWindow, color: 'var(--color-bluex)', difficulty: 'Intermediate' },
-]
+import { Flame, Zap, ListChecks, ArrowRight } from 'lucide-react'
+import { DOMAINS } from '@/data/domains'
+import { cn } from '@/lib/utils'
 
 export default function SessionsIndex() {
   const { currentIndex, results } = useOverallProgress()
@@ -66,30 +62,42 @@ export default function SessionsIndex() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibilityLoading
-            ? SESSIONS.map((s) => (
-                <div key={s.n} className="h-[190px] animate-pulse rounded-xl border border-line bg-surface" />
-              ))
-            : SESSIONS.map((s, i) => {
-                // Only checked once loading has finished - otherwise every
-                // session (including ones an admin has hidden) would flash
-                // visible for a moment before the real flags load in.
-                if (!isVisible(SESSION_PROGRESS[i].id)) return null
-                return (
-                  <SessionCard
-                    key={s.n}
-                    n={s.n}
-                    title={s.title}
-                    icon={s.icon}
-                    color={s.color}
-                    difficulty={s.difficulty}
-                    progressDef={SESSION_PROGRESS[i]}
-                    isCurrent={i === currentIndex}
-                  />
-                )
-              })}
-        </div>
+        {visibilityLoading ? (
+          <div className="flex flex-col gap-3.5">
+            {DOMAINS.map((d) => (
+              <div key={d.id} className="h-24 animate-pulse rounded-xl border border-line bg-surface" />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3.5">
+            {DOMAINS.map((domain) => {
+              const domainIndices = domain.indices.filter((i) => isVisible(SESSION_PROGRESS[i].id))
+              if (domainIndices.length === 0) return null
+              const domainCompleted = domainIndices.filter((i) => results[i].complete).length
+              const isCurrentDomain = domain.indices.includes(currentIndex)
+
+              return (
+                <Link
+                  key={domain.id}
+                  to={`/sessions/${domain.id}`}
+                  className={cn(
+                    'group flex items-center gap-4 rounded-xl border bg-surface px-5.5 py-4.5 no-underline transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.5)]',
+                    isCurrentDomain ? 'border-net' : 'border-line hover:border-net',
+                  )}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="font-display text-base font-semibold text-ink">{domain.title}</div>
+                    <div className="mt-0.5 text-sm text-muted">{domain.subtitle}</div>
+                  </div>
+                  <span className="flex-none rounded-full border border-line bg-surface2 px-2.5 py-1 font-mono text-[11px] text-muted">
+                    {domainCompleted}/{domainIndices.length} complete
+                  </span>
+                  <ArrowRight aria-hidden="true" className="h-4.5 w-4.5 flex-none text-muted transition group-hover:translate-x-0.5 group-hover:text-net" />
+                </Link>
+              )
+            })}
+          </div>
+        )}
       </div>
     </Layout>
   )
