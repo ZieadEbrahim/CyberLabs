@@ -1,9 +1,10 @@
 # Daily encrypted database backups
 
 `backup-db.sh` dumps the MySQL database, compresses it, encrypts it, and
-pushes it to a **separate** private GitHub repo dedicated to backups (kept
-separate from the app's own source repo so binary backup blobs don't pollute
-that repo's history). Runs daily via cron.
+pushes it to the **`backups` branch of this same repo** - a separate orphan
+branch (no shared history with `main`), so daily binary dump commits never
+show up when someone clones/pulls the app's actual source code on `main`.
+Runs daily via cron.
 
 ## Why encrypted
 
@@ -21,20 +22,23 @@ manager, printed and stored physically, etc.).
 1. Generate the keypair: `age-keygen -o key.txt` - gives a public key
    (`age1...`, safe to hardcode into `backup-db.sh`) and a private key
    (`AGE-SECRET-KEY-1...`, shown once to the account owner, then deleted).
-2. Create a new **private** GitHub repo dedicated to backups (e.g.
-   `CyberLabs-Backups`), empty, no auto-init.
-3. Generate a dedicated SSH deploy key for that repo (`ssh-keygen -t ed25519
-   -f ~/.ssh/cyberlabs_backups_deploy`), add its public half as a deploy key
-   on that repo with write access.
-4. Clone it locally and point its git config at that key:
+2. Clone this same repo a second time into its own directory, checked out
+   on a fresh orphan branch so it starts with zero shared history with
+   `main` - reuses the same deploy key already granted write access to this
+   repo for `main` (no second GitHub repo, no second deploy key needed):
    ```
-   git clone git@github.com:<owner>/CyberLabs-Backups.git /home/0xnull/cyberlabs-backups
+   git clone git@github.com:<owner>/CyberLabs.git /home/0xnull/cyberlabs-backups
    cd /home/0xnull/cyberlabs-backups
-   git config core.sshCommand "ssh -i ~/.ssh/cyberlabs_backups_deploy -o IdentitiesOnly=yes"
+   git config core.sshCommand "ssh -i ~/.ssh/cyberlabs_github_deploy -o IdentitiesOnly=yes"
+   git config user.name "<your name>"
+   git config user.email "<your email>"
+   git checkout --orphan backups
+   git rm -rf .
    mkdir -p backups
-   git add -A && git commit -m "Initial commit" --allow-empty && git push -u origin main
+   git commit -m "Start backups branch" --allow-empty
+   git push -u origin backups
    ```
-5. Install the cron job: `crontab -l | { cat; cat deploy/backup/cyberlabs-backup.cron; } | crontab -`
+3. Install the cron job: `crontab -l | { cat; cat deploy/backup/cyberlabs-backup.cron; } | crontab -`
 
 ## Restoring from a backup
 
@@ -52,9 +56,12 @@ schema.
 Because the dumps are encrypted, git's delta compression can't meaningfully
 compress one day's backup against the previous day's (encrypted output looks
 essentially random even when the underlying data barely changed) - so this
-repo's `.git` history grows by roughly one full backup's size every day,
-even though old *files* are pruned from the working tree after 14 days. For
-a small app's database this is a non-issue for a long time; if it ever
-becomes one, periodically re-initializing this backup repo from scratch
-(fresh `git init`, push over the old history) is the simple fix - nothing
+repo's shared `.git` object store grows by roughly one full backup's size
+every day, even though old *files* are pruned from the `backups` branch's
+working tree after 14 days. This growth lives in the same object store as
+`main` (branches in one repo share it), though `main`'s own history and
+clone size are unaffected unless someone fetches all branches. For a small
+app's database this is a non-issue for a long time; if it ever becomes one,
+periodically re-initializing the `backups` branch from scratch (fresh
+orphan branch, force-pushed over the old one) is the simple fix - nothing
 here treats old backup history as precious on its own.

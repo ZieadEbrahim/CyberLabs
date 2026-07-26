@@ -1,12 +1,14 @@
 #!/bin/bash
-# Daily encrypted database backup, pushed to a dedicated private GitHub repo.
-# Run via cron (see deploy/backup/cyberlabs-backup.cron) - not part of the
-# app itself, this is host-side ops tooling.
+# Daily encrypted database backup, pushed to the `backups` branch of this
+# SAME GitHub repo (a separate orphan branch, not `main` - keeps binary dump
+# history out of the app's own source-code history/clones). Run via cron
+# (see deploy/backup/cyberlabs-backup.cron) - not part of the app itself,
+# this is host-side ops tooling.
 #
 # Pipeline: mysqldump -> gzip -> age (public-key encryption) -> git commit/push.
 # Nothing unencrypted ever touches disk - the dump is piped straight through
 # gzip and age in memory before the encrypted result is written to the
-# backups repo's working tree.
+# backups checkout's working tree.
 #
 # Only the PUBLIC age key lives here (safe - it can only encrypt, not
 # decrypt). The private key was generated once, shown to the account owner,
@@ -16,6 +18,7 @@ set -euo pipefail
 
 AGE_PUBLIC_KEY="age1aqfvnky3ru37rj60pehhte3pjmc6j5zw2qugdczxkkpsetvu2yws5y75l9"
 BACKUP_REPO_DIR="/home/0xnull/cyberlabs-backups"
+BACKUP_BRANCH="backups"
 RETENTION_DAYS=14
 ENV_FILE="/home/0xnull/cyberlabs-react/server/.env"
 MYSQL_CONTAINER="cyberlabs-mysql"
@@ -48,6 +51,6 @@ if git diff --cached --quiet; then
   echo "[backup] nothing changed, skipping commit"
 else
   git commit -m "Backup $DATE" --quiet
-  git push origin main --quiet
-  echo "[backup] pushed backup for $DATE"
+  git push origin "$BACKUP_BRANCH" --quiet
+  echo "[backup] pushed backup for $DATE to the $BACKUP_BRANCH branch"
 fi

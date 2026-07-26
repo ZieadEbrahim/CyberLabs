@@ -6,7 +6,7 @@ lost, here's how to stand the whole thing back up on a fresh one.
 **This repo does NOT back up the database - a separate daily job does.**
 Everything in MySQL — every student account, every quiz/lab result, every
 group/instructor setup — is dumped, encrypted, and pushed daily to a
-dedicated private `CyberLabs-Backups` repo by `deploy/backup/backup-db.sh`
+separate orphan `backups` branch of this same repo by `deploy/backup/backup-db.sh`
 (see `deploy/backup/README.md` for the full setup and the restore command).
 That backup is only decryptable with the `age` private key shown once at
 setup time and deliberately never stored on this server or in any repo — if
