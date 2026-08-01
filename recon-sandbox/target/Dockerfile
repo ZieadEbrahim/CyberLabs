@@ -15,7 +15,7 @@
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      openssh-server vsftpd apache2 samba \
+      openssh-server vsftpd apache2 samba bind9 dnsutils \
     && rm -rf /var/lib/apt/lists/*
 
 # --- FTP (21) - anonymous login intentionally enabled -----------------------
@@ -38,6 +38,41 @@ RUN mkdir -p /srv/ftp/pub \
          echo 'pasv_min_port=21100'; \
          echo 'pasv_max_port=21110'; \
        } > /etc/vsftpd.conf
+
+# --- DNS (53) - authoritative for internal.corp, zone transfer left wide open
+# Real bind9, not scripted - a deliberately vulnerable AXFR misconfiguration
+# (Session4.tsx section 5) plus a handful of subdomains for wordlist
+# brute-forcing (section 6). recursion no - this only ever answers for zones
+# it's authoritative for, never an open resolver.
+RUN mkdir -p /etc/bind \
+    && { \
+         echo 'options {'; \
+         echo '    directory "/var/cache/bind";'; \
+         echo '    recursion no;'; \
+         echo '    allow-query { any; };'; \
+         echo '    listen-on { any; };'; \
+         echo '    listen-on-v6 { none; };'; \
+         echo '};'; \
+       } > /etc/bind/named.conf.options \
+    && { \
+         echo 'zone "internal.corp" {'; \
+         echo '    type master;'; \
+         echo '    file "/etc/bind/db.internal.corp";'; \
+         echo '    allow-transfer { any; };'; \
+         echo '};'; \
+       } > /etc/bind/named.conf.local \
+    && { \
+         echo '$TTL 3600'; \
+         echo '@       IN  SOA ns1.internal.corp. admin.internal.corp. ( 2024010101 3600 1800 604800 3600 )'; \
+         echo '        IN  NS  ns1.internal.corp.'; \
+         echo 'ns1     IN  A   172.30.0.10'; \
+         echo 'www     IN  A   172.30.0.10'; \
+         echo 'mail    IN  A   172.30.0.10'; \
+         echo 'vpn     IN  A   172.30.0.10'; \
+         echo 'admin   IN  A   172.30.0.10'; \
+         echo 'db-backup IN A 172.30.0.10'; \
+         echo 'db-backup IN TXT "FLAG{zone_transfer_exposed}"'; \
+       } > /etc/bind/db.internal.corp
 
 # --- HTTP (80) - a "hidden" path only referenced by robots.txt --------------
 RUN mkdir -p /var/www/html/internal-backup \
@@ -71,9 +106,9 @@ RUN ssh-keygen -A
 # 3306/tcp is deliberately never opened - nothing installed listens there, so
 # a scan reports it closed exactly like this session's own teaching example.
 
-RUN printf '#!/bin/bash\nset -e\nservice ssh start\nservice vsftpd start\nservice smbd start\nservice nmbd start\nservice apache2 start\nexec tail -f /dev/null\n' \
+RUN printf '#!/bin/bash\nset -e\nservice named start\nservice ssh start\nservice vsftpd start\nservice smbd start\nservice nmbd start\nservice apache2 start\nexec tail -f /dev/null\n' \
     > /usr/local/bin/start-services.sh \
     && chmod +x /usr/local/bin/start-services.sh
 
-EXPOSE 21 22 80 139 445
+EXPOSE 21 22 53/tcp 53/udp 80 139 445
 CMD ["/usr/local/bin/start-services.sh"]

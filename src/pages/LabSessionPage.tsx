@@ -304,6 +304,18 @@ const RECON_FIB: FibQuestion[] = [
   { q: 'What is the final section of a professional recon report called?', answer: 'Recommendations' },
 ]
 
+function LabPhase({ n, title, blurb }: { n: number; title: string; blurb: string }) {
+  return (
+    <div className="mt-1 flex items-center gap-3">
+      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-net/40 bg-net/10 font-display text-sm font-bold text-net">{n}</span>
+      <div className="min-w-0">
+        <h3 className="font-display text-base font-semibold text-ink">{title}</h3>
+        <p className="text-sm text-muted">{blurb}</p>
+      </div>
+    </div>
+  )
+}
+
 function Session4Labs() {
   return (
     <>
@@ -317,21 +329,52 @@ function Session4Labs() {
         </div>
         <p className="mt-3 text-sm text-muted">
           You've been brought in to run the reconnaissance phase of a network penetration test. You have one IP, no other
-          information, and no shortcuts - everything from here follows the same order a real engagement does: confirm the
-          host is alive, scan its ports, enumerate what's listening, grab banners, then exploit the misconfigurations those
-          steps turn up. Each task below checks the actual command output saved in your own terminal, exactly like a
-          findings report would - not a guessed answer.
+          information, and no shortcuts - every task below runs a real command against a real (isolated, no-internet)
+          target and checks the actual output your own terminal produced, exactly like a findings report would - never a
+          guessed answer. Work through the phases in order, the same way a real engagement builds.
         </p>
       </Card>
+
+      <Card>
+        <h3 className="font-display text-base text-net">Field Notes - How a Pro Would Run This</h3>
+        <ul className="mt-2.5 flex flex-col gap-2 text-sm text-muted">
+          <li>Enumerate before you exploit - every flag below has a scan or enumeration step that has to come first, not a shortcut to skip to.</li>
+          <li>Save every command's real output, not just the answer - that's the evidence a report (and the grader here) actually checks.</li>
+          <li>A closed port or an empty result is still a finding - "not vulnerable" is a real, valid conclusion, not a failed task.</li>
+          <li>If a task stalls, re-run the scan that feeds it - services occasionally take a few seconds to come up after "Start Machine".</li>
+        </ul>
+      </Card>
+
       <ReconSandboxTerminal />
+
+      <LabPhase n={1} title="Host Discovery & Port Scanning" blurb="Confirm the target's alive, then map what's actually listening." />
       <SandboxTask taskId="s4-host-alive" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-port-scan" apiBase="/recon-sandbox" />
+
+      <LabPhase n={2} title="DNS Reconnaissance" blurb="Port 53 was open in your scan - see what the nameserver is willing to hand over." />
+      <SandboxTask taskId="s4-dns-zone-transfer" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-dns-subdomain-bruteforce" apiBase="/recon-sandbox" />
+
+      <LabPhase n={3} title="Banner Grabbing & Service Fingerprinting" blurb="Turn every open port into a concrete product and version - and verify, don't assume." />
       <SandboxTask taskId="s4-ftp-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-ssh-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-http-server-header" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-smb-eternalblue-check" apiBase="/recon-sandbox" />
+
+      <LabPhase n={4} title="Exploiting Misconfigurations" blurb="Turn what you enumerated into real findings - no exploit code, just what each service already hands you." />
       <SandboxTask taskId="s4-ftp-anonymous-flag" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-http-robots-flag" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-smb-share-flag" apiBase="/recon-sandbox" />
+
+      <Card>
+        <h3 className="flex items-center gap-2 font-display text-base text-net">Where the Target's Service Profile Comes From</h3>
+        <p className="mt-1.5 text-sm text-muted">
+          The target runs real FTP, SSH, HTTP, SMB, and DNS packages on real Debian - not scripted output - so exact
+          version strings may differ slightly from this session's illustrative nmap example (vsFTPd 3.0.3 / OpenSSH 8.2p1
+          / Apache 2.4.41). Port 3306 stays closed because nothing is installed to listen there, and SMBv1 is disabled by
+          config (not just by luck), exactly like a real hardened box should be.
+        </p>
+      </Card>
 
       <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h2 className="font-display text-lg text-net">Term ↔ Meaning - Matching Game</h2>
@@ -349,29 +392,20 @@ function Session4Labs() {
       </div>
 
       <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
-        <h3 className="flex items-center gap-2.5 font-display text-lg">Ice Breaker <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">20 QUESTIONS</span></h3>
-        <p className="mt-1 text-sm text-muted">Zero stakes. Nothing here is graded or saved to a server - it's just a quick way to check what landed.</p>
+        <h3 className="flex items-center gap-2.5 font-display text-lg">Optional - Knowledge Check <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">20 QUESTIONS</span></h3>
+        <p className="mt-1 text-sm text-muted">The lab above is the main event - this is just a quick, zero-stakes way to check what landed. Nothing here is graded or saved to a server.</p>
         <div className="mt-4">
           <Quiz id="s4-quiz" questions={RECON_QUIZ} />
         </div>
       </div>
 
       <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
-        <h3 className="flex items-center gap-2.5 font-display text-lg">Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">14 SHORT ANSWERS</span></h3>
+        <h3 className="flex items-center gap-2.5 font-display text-lg">Optional - Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">14 SHORT ANSWERS</span></h3>
         <p className="mt-1 text-sm text-muted">Same idea, but you type the answer this time instead of picking one. Still no pressure.</p>
         <div className="mt-4">
           <FillInBlank id="s4-fib" questions={RECON_FIB} />
         </div>
       </div>
-
-      <Card>
-        <h3 className="flex items-center gap-2 font-display text-base text-net">Where the Target's Service Profile Comes From</h3>
-        <p className="mt-1.5 text-sm text-muted">
-          The target runs real FTP, SSH, HTTP, and SMB packages on real Debian - not scripted output - so exact version
-          strings may differ slightly from this session's illustrative nmap example (vsFTPd 3.0.3 / OpenSSH 8.2p1 / Apache
-          2.4.41). Port 3306 stays closed because nothing is installed to listen there, exactly like the example.
-        </p>
-      </Card>
     </>
   )
 }

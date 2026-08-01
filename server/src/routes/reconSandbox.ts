@@ -71,6 +71,44 @@ const TASKS: Record<string, TaskDef> = {
       )
     },
   },
+  's4-dns-zone-transfer': {
+    title: 'DNS Zone Transfer (AXFR)',
+    difficulty: 'medium',
+    instructions: `The target is authoritative for the internal.corp zone on port 53. Attempt a full zone transfer (AXFR) against it - if the nameserver is misconfigured to allow it, this dumps every record the zone holds in one query. Find the record carrying a flag, and save it to a file called axfr-flag.txt.`,
+    hint: 'dig can request a zone transfer directly - the query type is AXFR, and @<ip> tells dig which nameserver to ask.',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/axfr-flag.txt 2>/dev/null')
+      if ('error' in result) return false
+      return /FLAG\{zone_transfer_exposed\}/.test(result.stdout)
+    },
+  },
+  's4-dns-subdomain-bruteforce': {
+    title: 'Brute-Force Subdomains',
+    difficulty: 'medium',
+    instructions: `Not every DNS server hands itself over via a transfer - brute-force internal.corp's subdomains instead, using a wordlist against the target's nameserver. A curated wordlist is already on your box at /usr/share/wordlists/subdomains.txt. Save the full tool output to a file called subdomains-found.txt.`,
+    hint: 'dnsrecon has a brute-force mode (-t brt) that takes a domain (-d), a nameserver (-n), and a wordlist (-D).',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/subdomains-found.txt 2>/dev/null')
+      if ('error' in result) return false
+      const out = result.stdout
+      return /www\.internal\.corp/i.test(out) && /vpn\.internal\.corp/i.test(out) && /admin\.internal\.corp/i.test(out)
+    },
+  },
+  's4-smb-eternalblue-check': {
+    title: 'Rule Out EternalBlue (MS17-010)',
+    difficulty: 'medium',
+    instructions: `EternalBlue (CVE-2017-0144 / MS17-010) - the exploit behind WannaCry - only ever works against SMBv1. Before assuming any SMB target is a candidate for it, check exactly which SMB dialects the target actually offers on port 445. Save the full output to a file called smb-dialects.txt, and base your conclusion on what's really listed there, not on the port being open.`,
+    hint: "Nmap's smb-protocols script (--script smb-protocols) lists every dialect a server will negotiate - SMBv1 shows up as a dialect starting with \"NT LM\", every other dialect is SMB2/3.",
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/smb-dialects.txt 2>/dev/null')
+      if ('error' in result) return false
+      const out = result.stdout
+      return /dialects/i.test(out) && !/NT LM/i.test(out)
+    },
+  },
   's4-ftp-banner': {
     title: 'Grab the FTP Banner',
     difficulty: 'easy',

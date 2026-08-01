@@ -95,9 +95,12 @@ export const SESSION_DEFS = [
     sandboxTaskIds: [
       's4-host-alive',
       's4-port-scan',
+      's4-dns-zone-transfer',
+      's4-dns-subdomain-bruteforce',
       's4-ftp-banner',
       's4-ssh-banner',
       's4-http-server-header',
+      's4-smb-eternalblue-check',
       's4-ftp-anonymous-flag',
       's4-http-robots-flag',
       's4-smb-share-flag',

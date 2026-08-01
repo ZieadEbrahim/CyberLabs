@@ -701,6 +701,21 @@ export default function Session4() {
             same issue.
           </p>
           <DataTable
+            headers={['CVE', 'Name', 'What it actually is']}
+            rows={[
+              ['CVE-2021-44228', 'Log4Shell', 'Unauthenticated RCE in Log4j via crafted log input - affects any app using the vulnerable library, regardless of OS'],
+              ['CVE-2017-0144', 'EternalBlue / MS17-010', "Unauthenticated RCE in Windows' own SMBv1 implementation - the exploit behind WannaCry. Windows-specific: it targets a bug in Microsoft's SMB code, not the SMB protocol itself, so it has no equivalent on Samba or any other SMB implementation"],
+            ]}
+          />
+          <Lens variant="blue" label="Manual vs automated">
+            EternalBlue is a useful example precisely because a version number alone doesn't prove exploitability - it
+            requires SMBv1 specifically. A target running only SMB2/3 (checkable directly, e.g. Nmap's{' '}
+            <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">smb-protocols</code> script) is not a
+            candidate for it regardless of what any banner or port scan implies. This exact check is one of this
+            session's own lab tasks - confirming a real target's dialect list before concluding anything, rather than
+            assuming from the port being open.
+          </Lens>
+          <DataTable
             headers={['CVSS score', 'Severity']}
             rows={[
               ['0.1 - 3.9', 'Low'],
@@ -847,6 +862,13 @@ export default function Session4() {
               <li><a href="https://tryhackme.com/room/dnsindetail" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">DNS in Detail</a><span className="text-muted"> - discovery, deeper.</span></li>
               <li><a href="https://tryhackme.com/room/vulnerabilities101" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Vulnerabilities 101</a><span className="text-muted"> - NVD, CVE, Exploit-DB in practice.</span></li>
             </ul>
+            <p className="mt-3.5 text-sm text-muted">
+              Want your own always-available target instead of a hosted room? <a href="https://sourceforge.net/projects/metasploitable/" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Metasploitable 2</a> is
+              a free, official, intentionally vulnerable Linux VM (Rapid7) built specifically for this kind of practice -
+              download it, run it locally in VirtualBox/VMware on a host-only or NAT network (never bridged onto a real
+              network - it is deliberately full of real, unpatched vulnerabilities), and point everything from this
+              session at it: port scans, banner grabs, anonymous FTP, exposed SMB shares, and several real CVEs besides.
+            </p>
           </Card>
         </AccordionTask>
         </div>
