@@ -266,23 +266,6 @@ function Session3Labs() {
   )
 }
 
-const RECON_FIB: FibQuestion[] = [
-  { q: 'What single word describes recon that never makes direct contact with the target?', answer: 'passive' },
-  { q: 'What is the name for an unauthorized-but-successful full DNS zone copy?', answer: 'zone transfer' },
-  { q: 'What tool harvests subdomains, hosts, and emails from public sources in one pass?', answer: 'theHarvester' },
-  { q: 'What dig flag performs a reverse lookup from an IP to a hostname?', answer: '-x' },
-  { q: 'What Shodan filter narrows results to one specific open port?', answer: 'port:' },
-  { q: 'What Nmap flag performs host discovery only, without scanning any ports?', answer: '-sn' },
-  { q: 'What Nmap flag adds service/version detection to a scan?', answer: '-sV' },
-  { q: 'What single word describes a port state where a firewall is blocking the probe entirely?', answer: 'filtered' },
-  { q: 'What tool reads embedded author/software metadata out of a document or image?', answer: 'exiftool' },
-  { q: 'What does the acronym CVE stand for?', answer: 'Common Vulnerabilities and Exposures' },
-  { q: 'What is the minimum CVSS score for the "Critical" severity band?', answer: '9.0' },
-  { q: 'What authoritative database (run by NIST) publishes CVE and CVSS data?', answer: 'NVD' },
-  { q: 'What is the name of the real, legal, intentionally-vulnerable domain used to practice zone transfers?', answer: 'zonetransfer.me' },
-  { q: 'What is the final section of a professional recon report called?', answer: 'Recommendations' },
-]
-
 function LabPhase({ n, title, blurb }: { n: number; title: string; blurb: string }) {
   return (
     <div className="mt-1 flex items-center gap-3">
@@ -356,34 +339,11 @@ function Session4Labs() {
       </Card>
 
       <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
-        <h2 className="font-display text-lg text-net">Term ↔ Meaning - Matching Game</h2>
-        <p className="mt-1.5 max-w-[760px] text-[15px] text-muted">Flip two cards to match a recon term or tool with what it does. Match all pairs in as few moves as possible.</p>
-        <MatchGame pairs={[
-          ['dig -x', 'Reverse PTR lookup'],
-          ['nmap -sn', 'Host discovery only'],
-          ['nmap -sV', 'Version detection'],
-          ['theHarvester', 'Subdomain/email harvesting'],
-          ['exiftool', 'Document metadata'],
-          ['AXFR', 'Zone transfer'],
-          ['CVSS', 'Severity scoring'],
-          ['Shodan', 'Internet-wide device search'],
-        ]} />
-      </div>
-
-      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
         <h3 className="font-display text-lg">Recon Quick Reference</h3>
         <p className="mt-1 text-sm text-muted">Pulled straight from this session's own content - keep this open in a tab while you work through the phases above instead of guessing at flags/syntax.</p>
         <DataTable headers={['Command', "What it's for"]} rows={RECON_TOOLS_TABLE} />
         <div className="mt-5">
           <DataTable headers={['Stage', 'What it covers']} rows={RECON_METHODOLOGY_TABLE} />
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
-        <h3 className="flex items-center gap-2.5 font-display text-lg">Optional - Type It Out <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">14 SHORT ANSWERS</span></h3>
-        <p className="mt-1 text-sm text-muted">Same idea, but you type the answer this time instead of picking one. Still no pressure.</p>
-        <div className="mt-4">
-          <FillInBlank id="s4-fib" questions={RECON_FIB} />
         </div>
       </div>
     </>

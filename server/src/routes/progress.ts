@@ -69,6 +69,18 @@ progressRouter.put('/progress/fib/:fibId', async (req: AuthedRequest, res) => {
   res.json({ ok: true })
 })
 
+// Read-only list of this student's own completed sandbox/recon-sandbox/
+// win-sandbox task ids (task_id is a free-form string shared across all
+// three, see server/db/schema.sql's sandbox_task_completions table) - lets
+// the student-facing progress UI (useSessionProgress) treat real hands-on
+// tasks as part of a session's completion, not just quiz/FIB answers.
+progressRouter.get('/progress/sandbox-tasks', async (req: AuthedRequest, res) => {
+  const [rows] = await pool.query('SELECT task_id FROM sandbox_task_completions WHERE user_id = :id', {
+    id: req.userId,
+  })
+  res.json((rows as Array<{ task_id: string }>).map((r) => r.task_id))
+})
+
 progressRouter.get('/activity', async (req: AuthedRequest, res) => {
   const [rows] = await pool.query('SELECT activity_date FROM activity_log WHERE user_id = :id', {
     id: req.userId,

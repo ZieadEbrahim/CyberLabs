@@ -1,6 +1,7 @@
 import { usePracticeStore } from '@/store/practiceStore'
 import { SESSION_PROGRESS, type SessionProgressDef } from '@/data/progress'
 import { calcSessionProgress } from '@/lib/progressCalc'
+import { useSandboxTaskCompletions } from './useSandboxTaskCompletions'
 
 // Stable module-level fallbacks - never return a fresh `{}`/`[]` literal
 // from a zustand selector, it breaks reference-equality checks and causes
@@ -15,8 +16,14 @@ export function useSessionProgress(def: SessionProgressDef) {
   const picks = quizState?.picks ?? EMPTY_PICKS
   const quizCorrect = quizState?.correct ?? EMPTY_QUIZ_CORRECT
   const secondaryCorrect = secondaryState?.correct ?? EMPTY_SECONDARY_CORRECT
+  // Only fetched/used when a session actually sets sandboxTaskIds (currently
+  // just session-4) - harmless no-op request otherwise, since the resulting
+  // count is multiplied by nothing (sandboxTaskIds.length is 0).
+  const { taskIds: completedTaskIds } = useSandboxTaskCompletions()
+  const sandboxTaskIds = def.sandboxTaskIds ?? []
+  const sandboxTasksDone = sandboxTaskIds.filter((id) => completedTaskIds.includes(id)).length
 
-  return calcSessionProgress(picks, quizCorrect, secondaryCorrect, def)
+  return calcSessionProgress(picks, quizCorrect, secondaryCorrect, def, sandboxTasksDone, sandboxTaskIds)
 }
 
 /** SESSION_PROGRESS is a fixed-length module constant, so these explicit
