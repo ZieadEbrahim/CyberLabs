@@ -8,6 +8,8 @@ import SandboxTask from '@/components/content/SandboxTask'
 import WinSandboxTerminal from '@/components/content/WinSandboxTerminal'
 import ReconSandboxTerminal from '@/components/content/ReconSandboxTerminal'
 import Card from '@/components/content/Card'
+import DataTable from '@/components/content/DataTable'
+import { RECON_TOOLS_TABLE, RECON_METHODOLOGY_TABLE } from '@/data/resources'
 import SessionUnavailable from '@/components/content/SessionUnavailable'
 import PageLoader from '@/components/layout/PageLoader'
 import { useSessionVisibility } from '@/hooks/useSessionVisibility'
@@ -264,29 +266,6 @@ function Session3Labs() {
   )
 }
 
-const RECON_QUIZ: QuizQuestion[] = [
-  { q: 'Which recon category has the lowest detection risk?', o: ['Active recon', 'Passive recon', 'Both are identical', 'Neither generates any risk'], a: 1, w: 'Passive recon uses public/third-party information only - the target never sees any of your traffic.' },
-  { q: 'Which of these is an example of active recon?', o: ['Reading WHOIS records', 'Checking Shodan', 'Running an Nmap scan', 'Browsing cached search results'], a: 2, w: 'Nmap sends real packets to the target - that direct interaction is what makes it active, not passive.' },
-  { q: 'What does the dig flag +norecurse do?', o: ['Forces a zone transfer', 'Asks a nameserver to answer only from its own data, not the full resolution chain', 'Randomizes the query source port', 'Queries every record type at once'], a: 1, w: '+norecurse asks one specific nameserver to answer only from what it already holds, rather than chasing the full resolution chain on your behalf.' },
-  { q: 'A DNS zone transfer (AXFR) should normally only succeed between...', o: ['Any two nameservers on the internet', "A domain's own trusted primary and secondary nameservers", 'A client and any public resolver', 'A web server and its CDN'], a: 1, w: "AXFR is meant to replicate a zone from a domain's primary to its own secondaries only - allowing it from anyone is a misconfiguration." },
-  { q: 'What kind of practice domain is zonetransfer.me?', o: ['A random company someone forgot to secure', 'An intentionally vulnerable domain built specifically for legal zone-transfer practice', 'A honeypot that reports scanners to police', "A domain that doesn't actually exist"], a: 1, w: 'zonetransfer.me is a real, legal, deliberately-misconfigured domain maintained specifically so students can practice AXFR safely.' },
-  { q: 'Which tool is built specifically for harvesting subdomains, emails, and hosts from public sources?', o: ['theHarvester', 'netcat', 'schtasks', 'icacls'], a: 0, w: 'theHarvester queries search engines and other public sources in one pass for exactly this kind of OSINT.' },
-  { q: 'Why is a forgotten dev/staging subdomain often high-value during recon?', o: ['It always has more RAM than production', "It's built for convenience rather than security, so it often skips the hardening production gets", 'Subdomains are never monitored by DNS providers', 'It always runs on a different, unpatchable OS'], a: 1, w: 'Dev/staging environments are built for speed and convenience - they routinely keep default credentials or verbose errors long after production is locked down.' },
-  { q: 'What does dig -x <ip> perform?', o: ['A zone transfer', 'A forward DNS lookup', 'A reverse PTR lookup - hostname from an IP', 'A subdomain brute force'], a: 2, w: 'The -x flag reverses the usual direction: given an IP, it asks what hostname is registered to it.' },
-  { q: 'Which Shodan filter narrows results to a specific open port?', o: ['host:', 'port:', 'service:', 'open:'], a: 1, w: 'port: is one of Shodan\'s composable filters - it combines with product:, os:, country:, and org: to narrow a search.' },
-  { q: 'Which of these tools extracts author/software metadata from a document?', o: ['exiftool', 'dnsrecon', 'smbclient', 'tracert'], a: 0, w: 'exiftool reads embedded metadata - author names, software versions, sometimes even file paths - out of documents and images.' },
-  { q: 'What does the Google Dork site:example.com filetype:pdf find?', o: ["Every subdomain of example.com", "PDF files indexed under example.com", 'Only PDFs uploaded in the last 24 hours', "Every employee's email address"], a: 1, w: 'filetype: restricts results to one file extension, combined here with site: to scope it to one domain.' },
-  { q: 'What is the key practical difference between ICMP and ARP host discovery?', o: ['ICMP is always faster', 'ARP is more reliable on the local LAN, since every device must answer it to communicate at all', 'ARP only works over the internet', 'ICMP cannot be blocked by a firewall'], a: 1, w: 'Every device on a LAN must respond to ARP to function at all, regardless of any firewall rule - ICMP echo is commonly blocked instead.' },
-  { q: 'Which Nmap scan type completes the full TCP three-way handshake?', o: ['SYN scan (-sS)', 'TCP connect scan (-sT)', 'UDP scan (-sU)', 'Ping scan (-sn)'], a: 1, w: 'A TCP connect scan finishes the whole handshake - it works without elevated privileges, unlike the half-open SYN scan.' },
-  { q: 'A port reported as "filtered" by Nmap means...', o: ["Nothing is listening, but the host responded", 'A firewall or ACL is blocking the probe - Nmap can\'t tell if anything is even there', 'The port is definitely open', 'The scan crashed'], a: 1, w: '"Filtered" specifically means Nmap got no useful response at all - it genuinely can\'t tell whether a service is behind that block.' },
-  { q: 'Why does a service banner matter to a pentester?', o: ["It's required to open any connection", 'The version string it reveals maps directly to known CVEs', 'It slows down the scan on purpose', 'Banners are purely cosmetic'], a: 1, w: "A banner's exact product and version string is often all that's needed to look up known vulnerabilities for that exact build." },
-  { q: 'Anonymous FTP access being enabled is best described as...', o: ['A required feature of the FTP protocol', 'A misconfiguration - a real finding with a real fix, not a hypothetical', 'Something that only matters on Windows', 'Impossible to detect during recon'], a: 1, w: 'Anonymous login is off by default in most FTP servers for a reason - when it\'s on, it\'s almost always a misconfiguration worth flagging and fixing.' },
-  { q: 'What does CVSS score 9.0-10.0 correspond to?', o: ['Low', 'Medium', 'High', 'Critical'], a: 3, w: 'CVSS bands run Low (0.1-3.9), Medium (4.0-6.9), High (7.0-8.9), and Critical (9.0-10.0).' },
-  { q: 'A CVE identifier is best described as...', o: ['A working exploit for a vulnerability', 'A unique name for one publicly disclosed vulnerability, not an exploit itself', 'A CVSS score', 'A type of firewall rule'], a: 1, w: 'A CVE is just an agreed-upon identifier so every advisory, patch, and report can reference the exact same disclosed issue - it grants no permission to exploit anything.' },
-  { q: 'In the vulnerability research workflow, what comes right after finding a version from a banner?', o: ['Immediately run a public exploit against it', 'Search a CVE database for that version', 'Delete the finding - banners are unreliable', 'Skip straight to writing the report'], a: 1, w: 'Version → search a CVE database → read the advisory and CVSS score → assess real risk → recommend the fix - in that order, every time.' },
-  { q: 'In a professional recon report, which section holds prioritized, actionable remediation?', o: ['Target Information', 'Hosts Identified', 'Recommendations', 'Open Ports'], a: 2, w: 'Recommendations is the final section - concrete, prioritized fixes, not just a repeat of "patch everything."' },
-]
-
 const RECON_FIB: FibQuestion[] = [
   { q: 'What single word describes recon that never makes direct contact with the target?', answer: 'passive' },
   { q: 'What is the name for an unauthorized-but-successful full DNS zone copy?', answer: 'zone transfer' },
@@ -392,10 +371,11 @@ function Session4Labs() {
       </div>
 
       <div className="rounded-xl border border-line bg-surface2 p-6.5 shadow-sm">
-        <h3 className="flex items-center gap-2.5 font-display text-lg">Optional - Knowledge Check <span className="rounded-full border border-amberx/40 bg-amberx/12 px-2.5 py-0.5 font-mono text-[11px] text-amberx">20 QUESTIONS</span></h3>
-        <p className="mt-1 text-sm text-muted">The lab above is the main event - this is just a quick, zero-stakes way to check what landed. Nothing here is graded or saved to a server.</p>
-        <div className="mt-4">
-          <Quiz id="s4-quiz" questions={RECON_QUIZ} />
+        <h3 className="font-display text-lg">Recon Quick Reference</h3>
+        <p className="mt-1 text-sm text-muted">Pulled straight from this session's own content - keep this open in a tab while you work through the phases above instead of guessing at flags/syntax.</p>
+        <DataTable headers={['Command', "What it's for"]} rows={RECON_TOOLS_TABLE} />
+        <div className="mt-5">
+          <DataTable headers={['Stage', 'What it covers']} rows={RECON_METHODOLOGY_TABLE} />
         </div>
       </div>
 

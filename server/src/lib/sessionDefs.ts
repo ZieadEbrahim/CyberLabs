@@ -88,8 +88,12 @@ export const SESSION_DEFS = [
   {
     sessionId: 'session-4',
     title: 'OSINT & Network Reconnaissance',
+    // quizTotal is 0 on purpose - the multiple-choice quiz was removed from
+    // this session's labs in favor of all-practice tasks against the real
+    // recon lab; quizId/s4-quiz is kept only so nothing breaks for whatever
+    // rows already exist in quiz_progress from before this change.
     quizId: 's4-quiz',
-    quizTotal: 20,
+    quizTotal: 0,
     secondaryId: 's4-fib',
     secondaryTotal: 14,
     sandboxTaskIds: [
