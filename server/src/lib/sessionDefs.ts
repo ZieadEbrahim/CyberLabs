@@ -101,10 +101,13 @@ export const SESSION_DEFS = [
       's4-port-scan',
       's4-dns-zone-transfer',
       's4-dns-subdomain-bruteforce',
+      's4-reverse-dns',
       's4-ftp-banner',
       's4-ssh-banner',
       's4-http-server-header',
       's4-smb-eternalblue-check',
+      's4-smb-share-enum',
+      's4-ftp-anon-check',
     ],
   },
 ]

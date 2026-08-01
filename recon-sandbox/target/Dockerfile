@@ -60,6 +60,10 @@ RUN mkdir -p /etc/bind \
          echo '    file "/etc/bind/db.internal.corp";'; \
          echo '    allow-transfer { any; };'; \
          echo '};'; \
+         echo 'zone "0.30.172.in-addr.arpa" {'; \
+         echo '    type master;'; \
+         echo '    file "/etc/bind/db.172.30.0";'; \
+         echo '};'; \
        } > /etc/bind/named.conf.local \
     && { \
          echo '$TTL 3600'; \
@@ -72,7 +76,13 @@ RUN mkdir -p /etc/bind \
          echo 'admin   IN  A   172.30.0.10'; \
          echo 'db-backup IN A 172.30.0.10'; \
          echo 'db-backup IN TXT "FLAG{zone_transfer_exposed}"'; \
-       } > /etc/bind/db.internal.corp
+       } > /etc/bind/db.internal.corp \
+    && { \
+         echo '$TTL 3600'; \
+         echo '@       IN  SOA ns1.internal.corp. admin.internal.corp. ( 2024010101 3600 1800 604800 3600 )'; \
+         echo '        IN  NS  ns1.internal.corp.'; \
+         echo '10      IN  PTR target.internal.corp.'; \
+       } > /etc/bind/db.172.30.0
 
 # --- HTTP (80) - a "hidden" path only referenced by robots.txt --------------
 RUN mkdir -p /var/www/html/internal-backup \

@@ -316,12 +316,17 @@ function Session4Labs() {
       <LabPhase n={2} title="DNS Reconnaissance" blurb="Port 53 was open in your scan - see what the nameserver is willing to hand over." />
       <SandboxTask taskId="s4-dns-zone-transfer" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-dns-subdomain-bruteforce" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-reverse-dns" apiBase="/recon-sandbox" />
 
       <LabPhase n={3} title="Banner Grabbing & Service Fingerprinting" blurb="Turn every open port into a concrete product and version - and verify, don't assume." />
       <SandboxTask taskId="s4-ftp-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-ssh-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-http-server-header" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-smb-eternalblue-check" apiBase="/recon-sandbox" />
+
+      <LabPhase n={4} title="Service Enumeration" blurb="Turn each open port into concrete intelligence, not just a version string." />
+      <SandboxTask taskId="s4-smb-share-enum" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-ftp-anon-check" apiBase="/recon-sandbox" />
 
       <Card>
         <h3 className="flex items-center gap-2 font-display text-base text-net">Where the Target's Service Profile Comes From</h3>

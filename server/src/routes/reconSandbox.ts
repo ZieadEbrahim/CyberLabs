@@ -96,6 +96,18 @@ const TASKS: Record<string, TaskDef> = {
       return /www\.internal\.corp/i.test(out) && /vpn\.internal\.corp/i.test(out) && /admin\.internal\.corp/i.test(out)
     },
   },
+  's4-reverse-dns': {
+    title: 'Reverse DNS Lookup',
+    difficulty: 'easy',
+    instructions: `You have the target's IP - now find out what hostname it's actually registered under. Run a reverse (PTR) lookup against ${TARGET_IP}'s own nameserver, and save the full output to a file called reverse-dns.txt.`,
+    hint: 'dig -x <ip> performs a reverse lookup automatically - point it at the target itself with @<ip> as the nameserver.',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/reverse-dns.txt 2>/dev/null')
+      if ('error' in result) return false
+      return /target\.internal\.corp/i.test(result.stdout)
+    },
+  },
   's4-smb-eternalblue-check': {
     title: 'Rule Out EternalBlue (MS17-010)',
     difficulty: 'medium',
@@ -143,6 +155,30 @@ const TASKS: Record<string, TaskDef> = {
       const result = await execInReconSandbox(userId, 'cat ~/http-header.txt 2>/dev/null')
       if ('error' in result) return false
       return /Server:\s*Apache/i.test(result.stdout)
+    },
+  },
+  's4-smb-share-enum': {
+    title: 'Enumerate SMB Shares',
+    difficulty: 'easy',
+    instructions: `An open SMB port is only useful once you know what it's actually sharing. List every share the target offers as a guest (no credentials), and save the full output to a file called smb-shares.txt.`,
+    hint: 'smbclient -L //<ip> -N lists shares without needing to connect to any one of them - -N means "no password prompt."',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/smb-shares.txt 2>/dev/null')
+      if ('error' in result) return false
+      return /public/i.test(result.stdout)
+    },
+  },
+  's4-ftp-anon-check': {
+    title: 'Check for Anonymous FTP',
+    difficulty: 'easy',
+    instructions: `Rather than trying to log in yourself, use Nmap's own FTP-enumeration script to check whether anonymous access is allowed on port 21. Save the full output to a file called ftp-anon-check.txt.`,
+    hint: 'Nmap has a dedicated NSE script for exactly this - --script ftp-anon.',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/ftp-anon-check.txt 2>/dev/null')
+      if ('error' in result) return false
+      return /anonymous ftp login allowed/i.test(result.stdout)
     },
   },
 }
