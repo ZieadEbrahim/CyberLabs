@@ -9,7 +9,7 @@ const SESSIONS = [
   { id: 'session-1', title: 'Introduction to Networking', icon: Network, color: 'var(--color-net)', category: 'Networking' },
   { id: 'session-2', title: 'Linux Fundamentals & Core Command Line', icon: Terminal, color: 'var(--color-amberx)', category: 'Linux' },
   { id: 'session-3', title: 'Windows Fundamentals & Privilege Escalation', icon: AppWindow, color: 'var(--color-bluex)', category: 'Windows' },
-  { id: 'session-4', title: 'OSINT & Network Reconnaissance', icon: Radar, color: 'var(--color-greenx)', category: 'Recon' },
+  { id: 'session-4', title: 'Network Reconnaissance & Enumeration', icon: Radar, color: 'var(--color-greenx)', category: 'Recon' },
 ]
 
 /** One page per curriculum domain (/resources/domain1, /resources/domain2) -

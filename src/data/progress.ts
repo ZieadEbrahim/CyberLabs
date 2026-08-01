@@ -38,7 +38,7 @@ export const SESSION_PROGRESS: SessionProgressDef[] = [
     secondaryId: 's4-fib',
     secondaryTotal: 0,
     secondaryLabel: 'short answers',
-    topicCount: 20,
+    topicCount: 13,
     topicLabel: 'topics',
     sandboxTaskIds: [
       's4-host-alive',
@@ -49,9 +49,6 @@ export const SESSION_PROGRESS: SessionProgressDef[] = [
       's4-ssh-banner',
       's4-http-server-header',
       's4-smb-eternalblue-check',
-      's4-ftp-anonymous-flag',
-      's4-http-robots-flag',
-      's4-smb-share-flag',
     ],
   },
 ]

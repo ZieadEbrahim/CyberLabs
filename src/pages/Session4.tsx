@@ -21,32 +21,25 @@ import { useSessionVisibility } from '@/hooks/useSessionVisibility'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   Info, ExternalLink,
-  Crosshair, Eye, Compass, Network, Share2, Layers, Globe, Users, KeyRound,
-  FileSearch, Search, Satellite, Activity, Terminal, Database,
-  Fingerprint, AlertTriangle, ShieldAlert, ClipboardList, TrendingUp,
+  Crosshair, Eye, Network, Share2, Layers, Globe,
+  Activity, Terminal, Database, Fingerprint, AlertTriangle,
+  ClipboardList, TrendingUp,
 } from 'lucide-react'
 
 const TOC = [
   { num: 1, title: 'Recon in the Pentest Lifecycle & Rules of Engagement' },
   { num: 2, title: 'Passive vs Active Reconnaissance' },
-  { num: 3, title: 'OSINT Methodology: Categories & Workflow' },
-  { num: 4, title: 'DNS Reconnaissance: Records, Recursion & dnsrecon' },
-  { num: 5, title: 'Zone Transfers: the AXFR Misconfiguration' },
-  { num: 6, title: 'Subdomain Discovery & Brute-Forcing' },
-  { num: 7, title: 'Reverse Lookups, Network Ranges & IP Intelligence' },
-  { num: 8, title: 'Harvesting Emails, Employees & the Social Footprint' },
-  { num: 9, title: 'Leaked Data & Breach Intelligence' },
-  { num: 10, title: 'Metadata Analysis: Metagoofil & ExifTool' },
-  { num: 11, title: 'Google Dorking & the Google Hacking Database' },
-  { num: 12, title: 'Shodan: Internet-Wide Device Search' },
-  { num: 13, title: 'Network Discovery: Finding Live Hosts' },
-  { num: 14, title: 'Port Scanning Fundamentals with Nmap' },
-  { num: 15, title: 'Service Enumeration: SMB, FTP, HTTP & DNS' },
-  { num: 16, title: 'Banner Grabbing & Version Fingerprinting' },
-  { num: 17, title: 'Identifying Misconfigurations - a Defensive Lens' },
-  { num: 18, title: 'CVEs, CVSS & Vulnerability Research' },
-  { num: 19, title: 'Writing a Professional Recon & Vulnerability Report' },
-  { num: 20, title: 'Real-World Scenarios & Consolidated Recommendations' },
+  { num: 3, title: 'DNS Reconnaissance: Records, Recursion & dnsrecon' },
+  { num: 4, title: 'Zone Transfers: the AXFR Misconfiguration' },
+  { num: 5, title: 'Subdomain Discovery & Brute-Forcing' },
+  { num: 6, title: 'Reverse Lookups & Network Ranges' },
+  { num: 7, title: 'Network Discovery: Finding Live Hosts' },
+  { num: 8, title: 'Port Scanning Fundamentals with Nmap' },
+  { num: 9, title: 'Service Enumeration: SMB, FTP, HTTP & DNS' },
+  { num: 10, title: 'Banner Grabbing & Version Fingerprinting' },
+  { num: 11, title: 'Identifying Misconfigurations - a Defensive Lens' },
+  { num: 12, title: 'Writing a Professional Recon Report' },
+  { num: 13, title: 'Real-World Scenarios & Consolidated Recommendations' },
 ]
 
 export default function Session4() {
@@ -75,17 +68,17 @@ export default function Session4() {
   }
 
   if (!isVisible('session-4') && role !== 'admin' && role !== 'super_admin') {
-    return <SessionUnavailable sessionLabel="Session 04 · OSINT & Network Reconnaissance" />
+    return <SessionUnavailable sessionLabel="Session 04 · Network Reconnaissance & Enumeration" />
   }
 
   return (
-    <Layout sessionLabel="Session 04 · OSINT & Network Reconnaissance">
+    <Layout sessionLabel="Session 04 · Network Reconnaissance & Enumeration">
       <SessionHero
         eyebrow="# Session 04"
-        title="OSINT & Network Reconnaissance:"
-        accent="Enumeration & Vulnerability Analysis"
-        sub="Before any exploit runs, someone has to build the map. This session is the practical heart of the kill chain - passive OSINT, active network discovery, port scanning, service enumeration, banner grabbing, and turning what you find into a prioritized, defensible vulnerability report."
-        meta={[{ value: String(TOC.length), label: 'topics' }, { label: '~85 min read' }, { label: 'Track: Pentester & Red Team' }]}
+        title="Network Reconnaissance,"
+        accent="Scanning & Enumeration"
+        sub="Before any exploit runs, someone has to build the map. This session is the practical heart of the kill chain - DNS reconnaissance, live-host discovery, port scanning, service enumeration, and banner grabbing, all against a real, isolated target."
+        meta={[{ value: String(TOC.length), label: 'topics' }, { label: '~55 min read' }, { label: 'Track: Pentester & Red Team' }]}
       />
       <SessionAnnouncement sessionId="session-4" />
 
@@ -148,7 +141,7 @@ export default function Session4() {
               [{ mono: true, text: '2' }, 'Scanning & Enumeration', "This session's second half - live hosts, open ports, service versions"],
               [{ mono: true, text: '3' }, 'Exploitation', 'Turning a validated finding into a proof-of-concept - Session 05 territory'],
               [{ mono: true, text: '4' }, 'Post-Exploitation', 'What you do once you have access - out of scope here'],
-              [{ mono: true, text: '5' }, 'Reporting', 'The deliverable a client actually pays for - covered in section 19'],
+              [{ mono: true, text: '5' }, 'Reporting', 'The deliverable a client actually pays for - covered in section 12'],
             ]}
           />
           <p className="mt-3.5 max-w-[760px]">
@@ -167,9 +160,8 @@ export default function Session4() {
             without a signed, written scope</b> - that boundary is stated up front because every tool below is genuinely
             capable of causing harm (crashed services, tripped alarms, legal exposure) the moment it's pointed somewhere you
             weren't explicitly told you could point it. Recon feeds discovery, discovery feeds scanning, scanning feeds
-            enumeration, enumeration feeds vulnerability analysis - the end goal of this session is being able to take one
-            authorized target IP and produce a structured findings report, which is exactly what the lab at the end asks you
-            to do.
+            enumeration - the end goal of this session is being able to take one authorized target IP and produce a
+            structured findings report, which is exactly what the lab at the end asks you to do.
           </Lens>
         </AccordionTask>
 
@@ -182,16 +174,16 @@ export default function Session4() {
             <Card>
               <h3 className="font-display text-base text-net">Passive recon</h3>
               <p className="mt-1.5 text-sm text-muted">Public or third-party information only - no direct contact with the target at all. Minimal detection risk, because the target never sees your traffic.</p>
-              <p className="mt-1.5 text-sm text-muted"><b>Examples:</b> WHOIS, public DNS records, Shodan, cached search results, social media, breach databases.</p>
+              <p className="mt-1.5 text-sm text-muted"><b>Examples:</b> WHOIS, public DNS records, certificate transparency logs.</p>
             </Card>
             <Card>
               <h3 className="font-display text-base text-net">Active recon</h3>
               <p className="mt-1.5 text-sm text-muted">Direct interaction with the target - sending packets, opening connections, requesting pages. Richer, more precise data, but higher visibility: this traffic can be logged, and can trip an IDS/IPS.</p>
-              <p className="mt-1.5 text-sm text-muted"><b>Examples:</b> ping sweeps, Nmap scans, banner grabbing, directory brute-forcing.</p>
+              <p className="mt-1.5 text-sm text-muted"><b>Examples:</b> ping sweeps, Nmap scans, banner grabbing, zone transfers.</p>
             </Card>
           </div>
           <Term>
-            Detection risk:&nbsp;&nbsp;<Hl>LOW</Hl> ── WHOIS / DNS / Shodan / social media ─────────────── Nmap / banner grab / brute-force ── <Hl>HIGH</Hl>
+            Detection risk:&nbsp;&nbsp;<Hl>LOW</Hl> ── WHOIS / public DNS records ─────────────── Nmap / banner grab / zone transfer ── <Hl>HIGH</Hl>
           </Term>
           <Lens variant="blue" label="Manual vs automated">
             Think of passive recon as sitting in a coffee shop with a browser open - the target never knows you exist. Active
@@ -201,34 +193,9 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(2)} num={3} icon={Compass} title="OSINT Methodology: Categories & Workflow">
+        <AccordionTask ref={setRef(2)} num={3} icon={Network} title="DNS Reconnaissance: Records, Recursion & dnsrecon">
           <p className="max-w-[760px] text-[16px]">
-            <b>OSINT</b> (Open Source Intelligence) is passive recon's toolbox - everything from here through section 12 is
-            built from these four categories, applied through a repeatable five-step workflow.
-          </p>
-          <DataTable
-            headers={['Category', 'What it covers', 'Key tools']}
-            rows={[
-              ['Search Engines', 'Indexed and cached pages, advanced search operators', 'Google Dorking, cached-page lookups'],
-              ['Public Records', 'Domain registrations, corporate filings, breach data', 'WHOIS, breach-database lookups'],
-              ['Social Media', 'People, roles, and accidental tech-stack leaks', 'LinkedIn, Twitter/X, employee posts'],
-              ['Domain Intelligence', 'WHOIS, DNS records, subdomains, TLS certificates', 'dig, dnsrecon, theHarvester, Recon-ng'],
-            ]}
-          />
-          <h3 className="mt-5 font-display text-base text-net">The OSINT workflow</h3>
-          <Term>
-            1. Define target &amp; scope&nbsp;→&nbsp;2. Collect public data&nbsp;→&nbsp;3. Map domains &amp; people&nbsp;→&nbsp;4. Correlate &amp; enrich&nbsp;→&nbsp;5. Feed into active recon
-          </Term>
-          <Lens variant="red" label="Red team lens">
-            Step 1 is not optional. "Define target &amp; scope" is where you pin down exactly which domains, IP ranges, and
-            organizations are in bounds before a single query runs - everything from section 4 onward assumes that boundary
-            was already drawn on paper, signed, and agreed to.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(3)} num={4} icon={Network} title="DNS Reconnaissance: Records, Recursion & dnsrecon">
-          <p className="max-w-[760px] text-[16px]">
-            DNS is almost always the first active-ish (but still low-risk) step in domain intelligence - it reveals
+            DNS is almost always the first active-ish (but still low-risk) step in network intelligence - it reveals
             nameservers, mail infrastructure, and every record type a domain publishes, all from a service that's meant to be
             queried by strangers.
           </p>
@@ -260,7 +227,7 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(4)} num={5} icon={Share2} title="Zone Transfers: the AXFR Misconfiguration">
+        <AccordionTask ref={setRef(3)} num={4} icon={Share2} title="Zone Transfers: the AXFR Misconfiguration">
           <p className="max-w-[760px] text-[16px]">
             A <b>zone transfer (AXFR)</b> is meant to replicate an entire DNS zone from a primary nameserver to its
             secondaries - every record in the zone, in one response. It should only ever succeed between a domain's own
@@ -292,7 +259,7 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(5)} num={6} icon={Layers} title="Subdomain Discovery & Brute-Forcing">
+        <AccordionTask ref={setRef(4)} num={5} icon={Layers} title="Subdomain Discovery & Brute-Forcing">
           <p className="max-w-[760px] text-[16px]">
             Most organizations run far more subdomains than their main site suggests - forgotten dev/staging environments,
             internal tools accidentally exposed, old marketing microsites. Each one is a fresh piece of attack surface.
@@ -300,11 +267,8 @@ export default function Session4() {
           <DataTable
             headers={['Method', 'Command / approach']}
             rows={[
-              ['Google Dork', { mono: true, text: 'site:example-corp.test -www.example-corp.test' }],
-              ['theHarvester', { mono: true, text: 'theharvester -d example-corp.test -b google,bing,yahoo,netcraft,virustotal' }],
+              ['Certificate transparency', 'crt.sh, or a subdomain-lookup site - certificates leak every hostname they were ever issued for'],
               ['Recon-ng module', { mono: true, text: 'use recon/domains-hosts/bing_domain_web' }],
-              ['Recon-ng (API-key sources)', { mono: true, text: 'keys add bing_api <key>  then  use recon/domains-hosts/bing_domain_api' }],
-              ['Certificate transparency / web tool', 'crt.sh, or a subdomain-lookup site - certificates leak every hostname they were ever issued for'],
               ['Brute force (wordlist)', { mono: true, text: 'dnsrecon -t brt -d example-corp.test -D /usr/share/dnsrecon/namelist.txt' }],
               ['Brute force (Recon-ng)', { mono: true, text: 'use recon/domains-hosts/brute_hosts' }],
             ]}
@@ -331,10 +295,10 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(6)} num={7} icon={Globe} title="Reverse Lookups, Network Ranges & IP Intelligence">
+        <AccordionTask ref={setRef(5)} num={6} icon={Globe} title="Reverse Lookups & Network Ranges">
           <p className="max-w-[760px] text-[16px]">
             Once you have some IPs, the direction reverses - working backward from an address to whatever else lives on
-            its network, and enriching each one with ownership and geolocation context.
+            its network, and confirming exactly whose infrastructure you're actually looking at.
           </p>
           <DataTable
             headers={['Command / tool', 'What it reveals']}
@@ -361,177 +325,7 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(7)} num={8} icon={Users} title="Harvesting Emails, Employees & the Social Footprint">
-          <p className="max-w-[760px] text-[16px]">
-            People are part of the attack surface too - a harvested employee list feeds phishing-simulation scoping,
-            password-spray target lists, and social-engineering pretexts.
-          </p>
-          <DataTable
-            headers={['Goal', 'Command / approach']}
-            rows={[
-              ['Email addresses', { mono: true, text: 'theharvester -d example-corp.test -b hunter > result.txt' }],
-              ['Social accounts (LinkedIn)', { mono: true, text: 'theharvester -d example-corp.test -b linkedin' }],
-              ['Social accounts (Twitter/X)', { mono: true, text: 'theharvester -d example-corp.test -b twitter' }],
-              ['Employee discovery via Google', { mono: true, text: 'inurl:"linkedin.com/in/" "example-corp.test"' }],
-            ]}
-          />
-          <p className="mt-3.5 max-w-[760px]">
-            theHarvester's Hunter.io source needs an API key configured before it works - a common first-run stumbling
-            block worth expecting, not a bug.
-          </p>
-          <Lens variant="blue" label="Manual vs automated">
-            An employee list is a lead list, not a target list. In a real engagement, anything beyond passive collection -
-            actually emailing, calling, or messaging a specific employee - is its own separately-scoped social-engineering
-            engagement with its own legal and ethical guardrails, not something this recon phase authorizes by default.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(8)} num={9} icon={KeyRound} title="Leaked Data & Breach Intelligence">
-          <p className="max-w-[760px] text-[16px]">
-            Every large-scale data breach eventually ends up redistributed - as a searchable database, a paste-site dump,
-            or a plaintext file traded in forums. Recon's job here is narrow and specific: check whether anything already
-            public ties back to your target, not to go hunting for a breach yourself.
-          </p>
-          <DataTable
-            headers={['Source', 'What it reveals']}
-            rows={[
-              ['Have I Been Pwned (haveibeenpwned.com)', 'Whether a specific email address or domain appears in a known breach, and which one'],
-              ['Breach-data aggregators (e.g. DeHashed)', 'Searchable breached credential/PII dumps - often behind a paid tier, still passive'],
-              ['Paste sites (Pastebin and similar)', 'Freshly dumped credentials, API keys, or internal config - often posted within hours of a breach'],
-              ['Public code hosting (GitHub/GitLab)', 'Accidentally committed API keys, credentials, or internal hostnames - grep-able with dorks or dedicated scanners'],
-            ]}
-          />
-          <Term>
-            <Hl>$</Hl> curl -s "https://haveibeenpwned.com/api/v3/breachedaccount/user@example-corp.test" -H "hibp-api-key: &lt;key&gt;"<br />
-            [{'{'}"Name":"ExampleBreach2022","BreachDate":"2022-03-01","DataClasses":["Email addresses","Passwords"]{'}'}]<br />
-            <span className="text-muted">↳ this account's password from a 2022 breach may still be reused somewhere on the current target</span>
-          </Term>
-          <FigureImage
-            src="https://upload.wikimedia.org/wikipedia/commons/0/06/Password_hacking_illustration.jpg"
-            alt="A screen full of garbled encoded characters with the word PASSWORD highlighted in the middle"
-            caption="A credential, isolated from the noise around it - the point of every source in this section"
-            sourceHref="https://commons.wikimedia.org/wiki/File:Password_hacking_illustration.jpg"
-          />
-          <p className="mt-3.5 max-w-[760px]">
-            GitHub/GitLab leaks are worth their own pass: search for the target's domain alongside common secret patterns
-            (<code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">"example-corp.test" "api_key"</code>,{' '}
-            <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">"example-corp.test" password</code>),
-            or run a dedicated secret scanner like <b>TruffleHog</b> or <b>Gitleaks</b> across a target's public
-            repositories.
-          </p>
-          <Lens variant="red" label="Red team lens">
-            A breached email/password pair is a lead toward credential stuffing and password spraying, not a working
-            credential by itself - most people who reused that password have since changed it, and actually testing it
-            live is an active-recon action that needs its own explicit scope, same as anything else in this session past
-            section 2. Treat a hit here as "this person/org has a documented history of exposed credentials," worth
-            flagging in a report even when nothing is directly exploitable today.
-          </Lens>
-          <Lens variant="blue" label="Manual vs automated">
-            Defensively, this is exactly why NIST SP 800-63B recommends checking new passwords against known-breached
-            password lists, and why mandatory MFA matters more than password-complexity rules - a leaked password is
-            eventually a certainty for any large enough user base, and the real question is whether that alone is enough
-            to get in.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(9)} num={10} icon={FileSearch} title="Metadata Analysis: Metagoofil & ExifTool">
-          <p className="max-w-[760px] text-[16px]">
-            Public documents (PDFs, Word files, spreadsheets, slide decks) carry metadata their authors never meant to
-            publish - usernames, internal software versions, even file paths from an employee's own machine.
-          </p>
-          <DataTable
-            headers={['Tool', 'Usage']}
-            rows={[
-              [{ mono: true, text: 'metagoofil' }, { mono: true, text: 'metagoofil -d example-corp.test -t pdf,doc,xls,ppt -l 100 -n 10 -o metapdf -f result.html' }],
-              [{ mono: true, text: 'exiftool' }, { mono: true, text: 'exiftool document.pdf' }],
-              ['Google Dork (collect files first)', { mono: true, text: 'site:example-corp.test filetype:pdf' }],
-            ]}
-          />
-          <Term>
-            <Hl>$</Hl> exiftool report.pdf<br />
-            Creator&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: jsmith<br />
-            Producer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Microsoft Word for Office 365<br />
-            Software&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Acrobat Distiller 21.0<br />
-            <span className="text-muted">↳ a real username, and two exact software versions - both worth checking against known CVEs</span>
-          </Term>
-          <FigureImage
-            src="https://upload.wikimedia.org/wikipedia/commons/7/7e/ExifTool_screenshot.png"
-            alt="Screenshot of ExifTool displaying dozens of embedded metadata fields read from a file, including software, camera, and timestamp information"
-            caption="ExifTool reading a file's embedded metadata"
-            sourceHref="https://commons.wikimedia.org/wiki/File:ExifTool_screenshot.png"
-          />
-          <p className="mt-3.5 max-w-[760px]">
-            A related trick: Recon-ng's <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">discovery/info_disclosure/cache_snoop</code>{' '}
-            module can reveal which antivirus product a mail server checks against, by querying the resolver's cache for
-            signature-update domains.
-          </p>
-          <Lens variant="red" label="Red team lens">
-            A harvested username plus a harvested email-naming convention (e.g. <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">first.last@</code>)
-            is often enough to guess every other employee's login username without a single additional query - metadata
-            and email harvesting compound each other.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(10)} num={11} icon={Search} title="Google Dorking & the Google Hacking Database">
-          <p className="max-w-[760px] text-[16px]">
-            Google (and any indexing search engine) has already crawled far more of a target's exposed surface than a
-            quick manual look would ever find - advanced search operators surface it.
-          </p>
-          <DataTable
-            headers={['Goal', 'Dork']}
-            rows={[
-              ['Subdomains', { mono: true, text: 'site:example-corp.test -www.example-corp.test' }],
-              ['Specific file types', { mono: true, text: 'site:example-corp.test filetype:pdf' }],
-              ['Keyword search within a site', { mono: true, text: 'site:example-corp.test "internal use only"' }],
-              ['Exposed directory listings', { mono: true, text: 'site:example-corp.test intitle:"index of"' }],
-              ['Exposed phpinfo() pages', { mono: true, text: 'site:example-corp.test inurl:phpinfo' }],
-              ['Accidentally leaked credentials', { mono: true, text: 'site:example-corp.test intext:password' }],
-              ['Employee search', { mono: true, text: 'inurl:"linkedin.com/in/" "example-corp.test"' }],
-            ]}
-          />
-          <p className="mt-3.5 max-w-[760px]">
-            The <b>Google Hacking Database</b> (exploit-db.com/google-hacking-database) catalogs thousands more of these
-            dorks, categorized by what they expose - login portals, vulnerable server banners, sensitive files, and more.
-          </p>
-          <Lens variant="blue" label="Manual vs automated">
-            Keep dorking at the conceptual level during training - practice the operators above against your own lab
-            domain or a deliberately indexed test site, never against a real organization's live domain. The line between
-            "demonstrating a search operator" and "actively probing a company you have no engagement with" is thinner than
-            it feels, and only one side of it is legal.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(11)} num={12} icon={Satellite} title="Shodan: Internet-Wide Device Search">
-          <p className="max-w-[760px] text-[16px]">
-            Shodan continuously scans the entire public Internet and indexes what it finds - open ports, service banners,
-            device types - making it searchable like a search engine, except the "pages" are live, exposed devices.
-          </p>
-          <DataTable
-            headers={['Filter', 'Narrows results by']}
-            rows={[
-              [{ mono: true, text: 'product:"<name>"' }, 'A specific software/service product, e.g. an HTTP server or webcam platform'],
-              [{ mono: true, text: 'port:<n>' }, 'A specific open port, e.g. 3389 for exposed RDP'],
-              [{ mono: true, text: 'os:"<name>"' }, 'A specific operating system fingerprint'],
-              [{ mono: true, text: 'country:<code>' }, 'A two-letter country code'],
-              [{ mono: true, text: 'org:"<name>"' }, "A specific organization's registered network ranges"],
-            ]}
-          />
-          <p className="mt-3.5 max-w-[760px]">
-            These filters compose - <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">port:3389 country:de</code>{' '}
-            finds exposed RDP specifically in Germany;{' '}
-            <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">org:"Example Hosting Ltd" port:22</code>{' '}
-            narrows to one authorized client's own network ranges during a real engagement.
-          </p>
-          <Lens variant="red" label="Red team lens">
-            Shodan is purely passive - you never touch the target, you're querying Shodan's own index. That makes it
-            tempting to treat as consequence-free, but <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">org:</code>-scoped
-            searches against a real company you have no engagement with is still reconnaissance against a target you
-            aren't authorized to test - the passive/active distinction from section 2 is about detection risk, not about
-            whether authorization is required.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(12)} num={13} icon={Activity} title="Network Discovery: Finding Live Hosts">
+        <AccordionTask ref={setRef(6)} num={7} icon={Activity} title="Network Discovery: Finding Live Hosts">
           <p className="max-w-[760px] text-[16px]">
             This is the pivot point of the session - from here on, everything is <b>active</b> recon against a specific,
             in-scope network range. The first question on any new subnet: which hosts are actually alive?
@@ -573,7 +367,7 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(13)} num={14} icon={Terminal} title="Port Scanning Fundamentals with Nmap">
+        <AccordionTask ref={setRef(7)} num={8} icon={Terminal} title="Port Scanning Fundamentals with Nmap">
           <p className="max-w-[760px] text-[16px]">
             Once you know a host is alive, the next question is what's actually running on it. Nmap is the industry-standard
             tool for this, and understanding scan types and port states is what turns its output into something you can act on.
@@ -617,7 +411,7 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(14)} num={15} icon={Database} title="Service Enumeration: SMB, FTP, HTTP & DNS">
+        <AccordionTask ref={setRef(8)} num={9} icon={Database} title="Service Enumeration: SMB, FTP, HTTP & DNS">
           <p className="max-w-[760px] text-[16px]">
             An open port is a lead. <b>Enumeration</b> is the step that turns it into concrete intelligence - the goal is to
             map the attack surface in detail, not just list which ports respond.
@@ -628,7 +422,7 @@ export default function Session4() {
               ['SMB', { mono: true, text: '139 / 445' }, 'Shares, user/group lists, OS version, whether null (unauthenticated) sessions are allowed'],
               ['FTP', { mono: true, text: '21' }, 'Anonymous login, directory listings, the exact server banner'],
               ['HTTP/HTTPS', { mono: true, text: '80 / 443' }, 'Directory structure, response headers, underlying tech stack, robots.txt'],
-              ['DNS', { mono: true, text: '53' }, 'Record types, zone transfer exposure, subdomains (ties back to sections 4-6)'],
+              ['DNS', { mono: true, text: '53' }, 'Record types, zone transfer exposure, subdomains (ties back to sections 3-5)'],
             ]}
           />
           <Lens variant="red" label="Red team lens">
@@ -638,11 +432,11 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(15)} num={16} icon={Fingerprint} title="Banner Grabbing & Version Fingerprinting">
+        <AccordionTask ref={setRef(9)} num={10} icon={Fingerprint} title="Banner Grabbing & Version Fingerprinting">
           <p className="max-w-[760px] text-[16px]">
             A <b>banner</b> is the metadata a service announces the moment you connect to it - almost always including the
-            exact product name and version. That version string maps directly to known CVEs, which is exactly why it
-            matters this much.
+            exact product name and version. That version string is often the fastest way to tell an outdated service from a
+            current one, which is exactly why it matters this much.
           </p>
           <Term>
             <Hl>$</Hl> nc 10.10.10.34 21<br />
@@ -663,13 +457,13 @@ export default function Session4() {
           />
           <Lens variant="blue" label="Manual vs automated">
             This cuts both ways, and both readings matter for this cohort: <b>testers</b> use banners to zero in on
-            known-vulnerable versions fast. <b>Defenders</b> should suppress or generalize banners specifically to slow
-            that process down - it doesn't fix an underlying vulnerability, but it removes the free, unauthenticated
-            version disclosure that makes finding it effortless.
+            outdated, known-weak versions fast. <b>Defenders</b> should suppress or generalize banners specifically to slow
+            that process down - it doesn't fix an underlying issue, but it removes the free, unauthenticated version
+            disclosure that makes finding one effortless.
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(16)} num={17} icon={AlertTriangle} title="Identifying Misconfigurations - a Defensive Lens">
+        <AccordionTask ref={setRef(10)} num={11} icon={AlertTriangle} title="Identifying Misconfigurations - a Defensive Lens">
           <p className="max-w-[760px] text-[16px]">
             Most of what a recon pass surfaces isn't a flashy zero-day - it's an ordinary setting someone never locked down.
             Every item below is presented as both a finding <i>and</i> its remediation, on purpose: understanding the fix is
@@ -682,7 +476,7 @@ export default function Session4() {
               ['Exposed / null-session SMB shares', 'World-readable shares, or shares reachable with no credentials at all', 'Require authentication on every share; audit share ACLs regularly'],
               ['Default credentials', 'admin/admin, vendor-shipped defaults never changed', 'Force a credential change on first login; audit for defaults on every new deployment'],
               ['Directory listing enabled', 'No index page means the web server lists every file in a directory instead', 'Disable directory indexing (Options -Indexes in Apache) on every vhost'],
-              ['Publicly exposed internal services', 'An admin panel or database reachable straight from the internet', 'Put internal-only services behind a VPN or allow-listed network, never on a public interface'],
+              ['Open zone transfers', 'Any nameserver handing over the full zone to any requester', 'Restrict AXFR to an explicit allow-list of trusted secondary nameservers'],
             ]}
           />
           <Lens variant="red" label="Red team lens">
@@ -692,79 +486,22 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(17)} num={18} icon={ShieldAlert} title="CVEs, CVSS & Vulnerability Research">
-          <p className="max-w-[760px] text-[16px]">
-            A <b>CVE</b> (Common Vulnerabilities and Exposures) is a unique identifier for one publicly disclosed
-            vulnerability - not an exploit, just a name everyone can agree refers to the same flaw. <b>CVE-2021-44228</b>{' '}
-            ("Log4Shell") is a well-known real example: unauthenticated remote code execution in the widely-used Log4j
-            logging library, assigned that single identifier so every advisory, patch, and report could reference the exact
-            same issue.
-          </p>
-          <DataTable
-            headers={['CVE', 'Name', 'What it actually is']}
-            rows={[
-              ['CVE-2021-44228', 'Log4Shell', 'Unauthenticated RCE in Log4j via crafted log input - affects any app using the vulnerable library, regardless of OS'],
-              ['CVE-2017-0144', 'EternalBlue / MS17-010', "Unauthenticated RCE in Windows' own SMBv1 implementation - the exploit behind WannaCry. Windows-specific: it targets a bug in Microsoft's SMB code, not the SMB protocol itself, so it has no equivalent on Samba or any other SMB implementation"],
-            ]}
-          />
-          <Lens variant="blue" label="Manual vs automated">
-            EternalBlue is a useful example precisely because a version number alone doesn't prove exploitability - it
-            requires SMBv1 specifically. A target running only SMB2/3 (checkable directly, e.g. Nmap's{' '}
-            <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">smb-protocols</code> script) is not a
-            candidate for it regardless of what any banner or port scan implies. This exact check is one of this
-            session's own lab tasks - confirming a real target's dialect list before concluding anything, rather than
-            assuming from the port being open.
-          </Lens>
-          <DataTable
-            headers={['CVSS score', 'Severity']}
-            rows={[
-              ['0.1 - 3.9', 'Low'],
-              ['4.0 - 6.9', 'Medium'],
-              ['7.0 - 8.9', 'High'],
-              ['9.0 - 10.0', 'Critical'],
-            ]}
-          />
-          <h3 className="mt-5 font-display text-base text-net">Vulnerability disclosure lifecycle</h3>
-          <Term>
-            Discovery&nbsp;→&nbsp;Private disclosure to the vendor&nbsp;→&nbsp;Patch developed&nbsp;→&nbsp;CVE assigned&nbsp;→&nbsp;Public advisory
-          </Term>
-          <h3 className="mt-5 font-display text-base text-net">Vulnerability research workflow</h3>
-          <Term>
-            1. Version from a banner&nbsp;→&nbsp;2. Search a CVE database&nbsp;→&nbsp;3. Read the advisory &amp; CVSS score&nbsp;→&nbsp;4. Assess real-world risk&nbsp;→&nbsp;5. Recommend the fix
-          </Term>
-          <DataTable
-            headers={['Resource', 'What it is']}
-            rows={[
-              ['NVD - nvd.nist.gov', 'The authoritative CVE and CVSS feed, maintained by NIST'],
-              ['CVE Details - cvedetails.com', 'Browsable by vendor, product, and year'],
-              ['Exploit-DB - exploit-db.com', 'Archive of proof-of-concept exploits for disclosed vulnerabilities'],
-            ]}
-          />
-          <Lens variant="red" label="Red team lens">
-            A CVE is an identifier, not permission. Researching and verifying that a version is vulnerable is legitimate
-            work at every stage of this session - actually running an exploit against it is a separate action that is
-            <b> only</b> ever done against an authorized target within an agreed scope. Responsible disclosure is the
-            standard this cohort is expected to uphold if you ever find something new yourself.
-          </Lens>
-        </AccordionTask>
-
-        <AccordionTask ref={setRef(18)} num={19} icon={ClipboardList} title="Writing a Professional Recon & Vulnerability Report">
+        <AccordionTask ref={setRef(11)} num={12} icon={ClipboardList} title="Writing a Professional Recon Report">
           <p className="max-w-[760px] text-[16px]">
             Everything above is worthless to a client if it isn't written down clearly. A real engagement's deliverable is
-            the report, not the terminal history - use this eight-section structure for every recon engagement, including
+            the report, not the terminal history - use this seven-section structure for every recon engagement, including
             this session's own lab.
           </p>
           <DataTable
             headers={['#', 'Section', 'Contents']}
             rows={[
               [{ mono: true, text: '1' }, 'Target Information', 'Scope, IP range/domains, and the engagement window'],
-              [{ mono: true, text: '2' }, 'Reconnaissance Results', 'A summary of the OSINT/passive-recon phase'],
+              [{ mono: true, text: '2' }, 'Reconnaissance Results', 'A summary of the passive-recon phase - DNS, WHOIS, subdomains'],
               [{ mono: true, text: '3' }, 'Hosts Identified', 'Every live IP found during network discovery'],
               [{ mono: true, text: '4' }, 'Open Ports', 'A per-host table of port and state'],
               [{ mono: true, text: '5' }, 'Services Discovered', 'Service, version, and the evidence (banner/command output) behind it'],
               [{ mono: true, text: '6' }, 'Potential Misconfigurations', 'Framed defensively - finding plus why it matters'],
-              [{ mono: true, text: '7' }, 'Relevant CVEs', 'CVE IDs and CVSS scores tied to the versions found'],
-              [{ mono: true, text: '8' }, 'Recommendations', 'Prioritized, concrete, actionable remediation - not just "patch everything"'],
+              [{ mono: true, text: '7' }, 'Recommendations', 'Prioritized, concrete, actionable remediation - not just "patch everything"'],
             ]}
           />
           <Lens variant="blue" label="Manual vs automated">
@@ -776,15 +513,15 @@ export default function Session4() {
           </Lens>
         </AccordionTask>
 
-        <AccordionTask ref={setRef(19)} num={20} icon={TrendingUp} title="Real-World Scenarios & Consolidated Recommendations">
+        <AccordionTask ref={setRef(12)} num={13} icon={TrendingUp} title="Real-World Scenarios & Consolidated Recommendations">
           <p className="max-w-[760px] text-[16px]">
-            Four composite scenarios - built from patterns that show up repeatedly in real engagements, not any single named
+            Three composite scenarios - built from patterns that show up repeatedly in real engagements, not any single named
             incident - showing how the pieces of this session chain together in practice.
           </p>
           <Card>
             <h3 className="font-display text-base text-net">Scenario A - The Forgotten Subdomain</h3>
             <p className="mt-1.5 text-sm text-muted">
-              Certificate-transparency lookup during subdomain discovery (section 6) surfaces{' '}
+              Certificate-transparency lookup during subdomain discovery (section 5) surfaces{' '}
               <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">staging-crm.example-corp.test</code> -
               nobody remembered it existed. It's running a two-year-old CRM build with its default admin password never
               rotated. <b>Lesson:</b> a "throwaway" environment is still attack surface; certificate transparency logs
@@ -794,28 +531,19 @@ export default function Session4() {
           <Card>
             <h3 className="font-display text-base text-net">Scenario B - The Zone Transfer That Should Never Have Worked</h3>
             <p className="mt-1.5 text-sm text-muted">
-              A secondary nameserver, added years ago and never revisited, still allows AXFR from any IP (section 5). One
+              A secondary nameserver, added years ago and never revisited, still allows AXFR from any IP (section 4). One
               query leaks the internal hostname scheme for an entire private network segment - information the primary
               nameserver correctly refuses to hand out. <b>Lesson:</b> a security control is only as strong as its least
               maintained instance.
             </p>
           </Card>
           <Card>
-            <h3 className="font-display text-base text-net">Scenario C - The Banner That Named the CVE</h3>
+            <h3 className="font-display text-base text-net">Scenario C - The Share Nobody Remembered</h3>
             <p className="mt-1.5 text-sm text-muted">
-              A routine banner grab (section 16) against a public-facing service returns a version three years out of
-              patch. A two-minute NVD lookup (section 18) turns up a matching high-severity CVE with a public advisory -
-              the entire finding, start to finish, came from one unauthenticated connection. <b>Lesson:</b> version
-              disclosure alone can be enough to prioritize an entire remediation sprint.
-            </p>
-          </Card>
-          <Card>
-            <h3 className="font-display text-base text-net">Scenario D - The LinkedIn Leak</h3>
-            <p className="mt-1.5 text-sm text-muted">
-              Employee harvesting (section 8) plus a guessed <code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">first.last@</code>{' '}
-              naming convention produces a clean list of valid company email addresses with zero direct contact made. In a
-              real engagement this feeds a separately-scoped phishing simulation; the recon phase's job stops at the list,
-              not the click. <b>Lesson:</b> passive OSINT alone can fully de-anonymize an org chart.
+              Routine SMB enumeration (section 9) turns up a guest-accessible share on a file server, set up years ago for
+              a project that's long since wrapped. It still holds a plaintext notes file with a service-account password
+              in it. <b>Lesson:</b> misconfigurations don't expire on their own - something has to actually go back and
+              re-audit access on old, forgotten shares.
             </p>
           </Card>
 
@@ -830,7 +558,7 @@ export default function Session4() {
                 <li>Rate-limit scans against production-adjacent targets - a crashed service is a real-world incident, not a clever finding.</li>
                 <li>Cross-validate a finding with a second tool or method before it goes in a report - one tool's false positive shouldn't become a client's action item.</li>
                 <li>Document every command with its literal output as you go - reconstructing evidence afterward from memory is unreliable and unprofessional.</li>
-                <li>Treat a CVE match as a hypothesis to verify, not a confirmed finding - the banner said the version, but confirm the vulnerable code path actually applies before reporting it as critical.</li>
+                <li>Enumerate every open port before moving to the next host - a "boring" service is often where the real finding hides.</li>
               </ul>
             </Card>
             <Card>
@@ -839,8 +567,8 @@ export default function Session4() {
                 <li>Restrict zone transfers to an explicit nameserver allow-list - on every nameserver, including old secondaries nobody remembers.</li>
                 <li>Suppress or generalize service banners wherever the software allows it.</li>
                 <li>Disable anonymous FTP, null SMB sessions, and directory listing unless there's a specific, current reason for each.</li>
-                <li>Run your own periodic external attack-surface review - subdomain enumeration, Shodan self-lookups, and certificate-transparency checks against your own domains, before someone else does it first.</li>
-                <li>Patch on a schedule prioritized by CVSS score and real exposure, not by patch age alone.</li>
+                <li>Run your own periodic external attack-surface review - subdomain enumeration and certificate-transparency checks against your own domains, before someone else does it first.</li>
+                <li>Re-audit old shares and services on a schedule - "set up for a project that ended two years ago" is a recurring theme in real findings.</li>
                 <li>Monitor for scanning patterns at the network edge - an IDS/IPS tuned for recon-stage traffic buys real response time before exploitation ever starts.</li>
               </ul>
             </Card>
@@ -850,24 +578,19 @@ export default function Session4() {
             <h3 className="flex items-center gap-2 font-display text-base text-net"><ExternalLink aria-hidden="true" className="h-4 w-4" /> Further Practice (external, optional)</h3>
             <p className="mt-1.5 text-sm text-muted">Real, free, self-paced TryHackMe rooms if you want more reps beyond this session's own lab - not required, not graded.</p>
             <ul className="mt-3 flex flex-col gap-2 text-sm">
-              <li><a href="https://tryhackme.com/room/passiverecon" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Passive Reconnaissance</a><span className="text-muted"> - WHOIS, dig, nslookup, DNSDumpster, Shodan.</span></li>
+              <li><a href="https://tryhackme.com/room/passiverecon" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Passive Reconnaissance</a><span className="text-muted"> - WHOIS, dig, nslookup, DNSDumpster.</span></li>
               <li><a href="https://tryhackme.com/room/activerecon" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Active Reconnaissance</a><span className="text-muted"> - ping, traceroute, telnet, netcat.</span></li>
               <li><a href="https://tryhackme.com/room/furthernmap" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Nmap</a><span className="text-muted"> - the big one: TCP/UDP scans, host discovery, NSE scripts.</span></li>
-              <li><a href="https://tryhackme.com/room/ohsint" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">OhSINT</a><span className="text-muted"> - a self-contained OSINT challenge.</span></li>
-              <li><a href="https://tryhackme.com/room/googledorking" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Google Dorking</a><span className="text-muted"> - advanced search operators, hands-on.</span></li>
-              <li><a href="https://tryhackme.com/room/shodan" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Shodan.io</a><span className="text-muted"> - filter syntax, hands-on.</span></li>
               <li><a href="https://tryhackme.com/room/networkservices" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Network Services</a><span className="text-muted"> - SMB, Telnet, FTP enumeration.</span></li>
               <li><a href="https://tryhackme.com/room/networkservices2" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Network Services 2</a><span className="text-muted"> - NFS, SMTP, MySQL enumeration.</span></li>
-              <li><a href="https://tryhackme.com/room/contentdiscovery" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Content Discovery</a><span className="text-muted"> - web enumeration.</span></li>
               <li><a href="https://tryhackme.com/room/dnsindetail" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">DNS in Detail</a><span className="text-muted"> - discovery, deeper.</span></li>
-              <li><a href="https://tryhackme.com/room/vulnerabilities101" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Vulnerabilities 101</a><span className="text-muted"> - NVD, CVE, Exploit-DB in practice.</span></li>
             </ul>
             <p className="mt-3.5 text-sm text-muted">
               Want your own always-available target instead of a hosted room? <a href="https://sourceforge.net/projects/metasploitable/" target="_blank" rel="noopener noreferrer" className="text-net underline underline-offset-2">Metasploitable 2</a> is
               a free, official, intentionally vulnerable Linux VM (Rapid7) built specifically for this kind of practice -
               download it, run it locally in VirtualBox/VMware on a host-only or NAT network (never bridged onto a real
               network - it is deliberately full of real, unpatched vulnerabilities), and point everything from this
-              session at it: port scans, banner grabs, anonymous FTP, exposed SMB shares, and several real CVEs besides.
+              session at it: port scans, banner grabs, anonymous FTP, and exposed SMB shares.
             </p>
           </Card>
         </AccordionTask>
@@ -875,8 +598,8 @@ export default function Session4() {
       </div>
 
       <DoneCard
-        summary="You now think in terms of a full recon-to-report chain: the pentest lifecycle and why authorization scope comes first; passive vs active recon and the detection-risk tradeoff; OSINT's four categories and five-step workflow; DNS enumeration, recursion, and the zone-transfer misconfiguration; subdomain discovery and brute-forcing; reverse lookups and IP intelligence; email/employee harvesting; leaked data and breach intelligence (HaveIBeenPwned, paste sites, leaked secrets on GitHub); metadata analysis; Google Dorking and the GHDB; Shodan's filter syntax; network discovery (ICMP vs ARP); port scanning fundamentals and Nmap's scan types and port states; service enumeration across SMB/FTP/HTTP/DNS; banner grabbing and version fingerprinting; misconfigurations through a defensive lens; CVEs, CVSS, and a real vulnerability-research workflow; a professional eight-section reporting template; and real-world scenarios tying it all together with consolidated recommendations for both testers and defenders."
-        footer="CyberLabs · Session 04 · OSINT & Network Reconnaissance · built for Pentester & Red Team tracks"
+        summary="You now think in terms of a full recon-to-report chain: the pentest lifecycle and why authorization scope comes first; passive vs active recon and the detection-risk tradeoff; DNS enumeration, recursion, and the zone-transfer misconfiguration; subdomain discovery and brute-forcing; reverse lookups and network ranges; network discovery (ICMP vs ARP); port scanning fundamentals and Nmap's scan types and port states; service enumeration across SMB/FTP/HTTP/DNS; banner grabbing and version fingerprinting; misconfigurations through a defensive lens; a professional seven-section reporting template; and real-world scenarios tying it all together with consolidated recommendations for both testers and defenders."
+        footer="CyberLabs · Session 04 · Network Reconnaissance & Enumeration · built for Pentester & Red Team tracks"
         nextHref="/labs/session-4"
         nextLabel="Test your knowledge - Labs →"
       />

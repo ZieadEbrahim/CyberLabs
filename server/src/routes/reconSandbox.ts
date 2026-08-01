@@ -145,42 +145,6 @@ const TASKS: Record<string, TaskDef> = {
       return /Server:\s*Apache/i.test(result.stdout)
     },
   },
-  's4-ftp-anonymous-flag': {
-    title: 'Exploit Anonymous FTP Access',
-    difficulty: 'medium',
-    instructions: `The target's FTP service allows anonymous login - a real misconfiguration, not a hypothetical one. Log in without credentials, find pub/backup-notes.txt, and save its exact contents to a file called ftp-flag.txt.`,
-    hint: 'curl can speak FTP directly with a URL like ftp://<ip>/path - anonymous login is its default when no credentials are given.',
-    points: 1,
-    verify: async (userId) => {
-      const result = await execInReconSandbox(userId, 'cat ~/ftp-flag.txt 2>/dev/null')
-      if ('error' in result) return false
-      return result.stdout.trim() === 'FLAG{anonymous_ftp_exposed}'
-    },
-  },
-  's4-http-robots-flag': {
-    title: 'Follow the robots.txt Trail',
-    difficulty: 'medium',
-    instructions: `Check robots.txt on the target's web server for a path it's telling well-behaved crawlers to avoid - then fetch exactly what's being hidden there, and save its contents to a file called robots-flag.txt.`,
-    hint: 'robots.txt is just another file at the web root - nothing stops you from reading a path it tells crawlers to skip.',
-    points: 1,
-    verify: async (userId) => {
-      const result = await execInReconSandbox(userId, 'cat ~/robots-flag.txt 2>/dev/null')
-      if ('error' in result) return false
-      return result.stdout.trim() === 'FLAG{robots_txt_disclosure}'
-    },
-  },
-  's4-smb-share-flag': {
-    title: 'Enumerate the Exposed SMB Share',
-    difficulty: 'medium',
-    instructions: `Enumerate SMB shares on the target as a guest, connect to the "public" share, and save the contents of network-notes.txt to a file called smb-flag.txt.`,
-    hint: 'smbclient -L lists shares; smbclient //<ip>/<share> -N connects as a guest with no password.',
-    points: 1,
-    verify: async (userId) => {
-      const result = await execInReconSandbox(userId, 'cat ~/smb-flag.txt 2>/dev/null')
-      if ('error' in result) return false
-      return /FLAG\{smb_share_exposed\}/.test(result.stdout)
-    },
-  },
 }
 
 reconSandboxRouter.get('/tasks/:taskId', async (req: AuthedRequest, res) => {

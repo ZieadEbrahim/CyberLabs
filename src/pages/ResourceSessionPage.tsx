@@ -18,7 +18,7 @@ const SESSION_TITLES: Record<string, string> = {
   'session-1': 'Session 1 · Introduction to Networking',
   'session-2': 'Session 2 · Linux Fundamentals & Core Command Line',
   'session-3': 'Session 3 · Windows Fundamentals & Privilege Escalation',
-  'session-4': 'Session 4 · OSINT & Network Reconnaissance',
+  'session-4': 'Session 4 · Network Reconnaissance & Enumeration',
 }
 
 /** Built-in cheat sheets per session. Add a new branch here (keyed by
@@ -110,7 +110,7 @@ function BuiltInResources({ sessionId }: { sessionId: string }) {
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <h2 className="font-display text-lg text-net">Recon Tool Quick Reference</h2>
             <Link
-              to="/session-4?jump=14"
+              to="/session-4?jump=8"
               className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-muted no-underline transition hover:border-net hover:text-net"
             >
               Open in session <ArrowUpRight aria-hidden="true" className="h-3 w-3" />

@@ -147,7 +147,7 @@ INSERT IGNORE INTO sessions (id, title) VALUES
   ('session-1', 'Introduction to Networking'),
   ('session-2', 'Linux Fundamentals & Core Command Line'),
   ('session-3', 'Windows Fundamentals & Privilege Escalation'),
-  ('session-4', 'OSINT & Network Reconnaissance');
+  ('session-4', 'Network Reconnaissance & Enumeration');
 
 -- One private row per (user, session) - a student's own scratchpad. No route
 -- ever accepts a target user id here; every query is scoped to the caller's

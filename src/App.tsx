@@ -66,7 +66,7 @@ const TITLES: Record<string, string> = {
   '/session-1': 'Session 1: Introduction to Networking · CyberLabs',
   '/session-2': 'Session 2: Linux Fundamentals & Core Command Line · CyberLabs',
   '/session-3': 'Session 3: Windows Fundamentals & Privilege Escalation · CyberLabs',
-  '/session-4': 'Session 4: OSINT & Network Reconnaissance · CyberLabs',
+  '/session-4': 'Session 4: Network Reconnaissance & Enumeration · CyberLabs',
   '/login': 'Sign In · CyberLabs',
   '/signup': 'Create Account · CyberLabs',
   '/forgot-password': 'Reset Password · CyberLabs',

@@ -87,7 +87,7 @@ export const SESSION_DEFS = [
   // Session 3's scripted Windows shell. See server/src/routes/reconSandbox.ts.
   {
     sessionId: 'session-4',
-    title: 'OSINT & Network Reconnaissance',
+    title: 'Network Reconnaissance & Enumeration',
     // quizTotal is 0 on purpose - the multiple-choice quiz was removed from
     // this session's labs in favor of all-practice tasks against the real
     // recon lab; quizId/s4-quiz is kept only so nothing breaks for whatever
@@ -105,9 +105,6 @@ export const SESSION_DEFS = [
       's4-ssh-banner',
       's4-http-server-header',
       's4-smb-eternalblue-check',
-      's4-ftp-anonymous-flag',
-      's4-http-robots-flag',
-      's4-smb-share-flag',
     ],
   },
 ]

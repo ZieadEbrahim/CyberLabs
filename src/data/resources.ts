@@ -39,11 +39,11 @@ export const CHMOD_NUMERIC_TABLE: (string | { mono: true; text: string })[][] = 
 
 export const RECON_TOOLS_TABLE: (string | { mono: true; text: string })[][] = [
   [{ mono: true, text: 'dig +noall +answer <domain> NS/A/MX/ANY' }, 'DNS record enumeration'],
+  [{ mono: true, text: 'dig @<ns> <domain> AXFR' }, 'Attempt a zone transfer against one nameserver'],
   [{ mono: true, text: 'dnsrecon -d <domain> -t axfr' }, 'Check every nameserver for a zone-transfer misconfiguration'],
-  [{ mono: true, text: 'theharvester -d <domain> -b google,bing,...' }, 'Subdomains, emails, and hosts from public sources'],
+  [{ mono: true, text: 'dnsrecon -d <domain> -t brt -D <wordlist>' }, 'Brute-force subdomains against a wordlist'],
   [{ mono: true, text: 'dig -x <ip>' }, 'Reverse PTR lookup - hostname from an IP'],
   [{ mono: true, text: 'curl ipinfo.io/<ip>' }, 'IP geolocation, ASN, and hosting provider'],
-  [{ mono: true, text: 'exiftool <file>' }, 'Extract author/software metadata from a document'],
   [{ mono: true, text: 'nmap -sn <cidr>' }, 'Ping/ARP sweep - which hosts in a range are live'],
   [{ mono: true, text: 'nmap -sV -T4 <ip>' }, 'Port scan with service/version detection'],
   [{ mono: true, text: 'nc <ip> <port>' }, "Grab a service's raw connection banner"],
@@ -51,12 +51,12 @@ export const RECON_TOOLS_TABLE: (string | { mono: true; text: string })[][] = [
 ]
 
 export const RECON_METHODOLOGY_TABLE: (string | { mono: true; text: string })[][] = [
-  ['OSINT', 'Search engines, public records, social media, domain intelligence - passive only'],
+  ['DNS Reconnaissance', 'Records, recursion, zone transfers, and subdomain brute-forcing - passive to low-risk active'],
   ['Network Discovery', 'ICMP or ARP sweep to find which hosts on a range are actually alive'],
   ['Port Scanning', 'TCP connect/SYN or UDP scan - classify every port as open, closed, or filtered'],
   ['Service Enumeration', 'Turn each open port into concrete intelligence - shares, banners, directories, records'],
   ['Banner Grabbing', 'Read the exact product/version a service announces on connect'],
-  ['Vulnerability Research', 'Match a version to NVD/CVE Details/Exploit-DB, then assess real-world risk'],
+  ['Misconfiguration Review', 'Anonymous access, null sessions, open zone transfers - findings framed defensively'],
 ]
 
 export const WINDOWS_COMMANDS_TABLE: (string | { mono: true; text: string })[][] = [

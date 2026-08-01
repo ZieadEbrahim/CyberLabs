@@ -20,7 +20,7 @@ const SESSION_TITLES: Record<string, string> = {
   'session-1': 'Session 1 · Introduction to Networking',
   'session-2': 'Session 2 · Linux Fundamentals & Core Command Line',
   'session-3': 'Session 3 · Windows Fundamentals & Privilege Escalation',
-  'session-4': 'Session 4 · OSINT & Network Reconnaissance',
+  'session-4': 'Session 4 · Network Reconnaissance & Enumeration',
 }
 
 const QUIZ: QuizQuestion[] = [
@@ -300,7 +300,7 @@ function Session4Labs() {
       <Card>
         <h3 className="font-display text-base text-net">Field Notes - How a Pro Would Run This</h3>
         <ul className="mt-2.5 flex flex-col gap-2 text-sm text-muted">
-          <li>Enumerate before you exploit - every flag below has a scan or enumeration step that has to come first, not a shortcut to skip to.</li>
+          <li>Work in order - every task below builds on the scan or enumeration step right before it, not a shortcut to skip to.</li>
           <li>Save every command's real output, not just the answer - that's the evidence a report (and the grader here) actually checks.</li>
           <li>A closed port or an empty result is still a finding - "not vulnerable" is a real, valid conclusion, not a failed task.</li>
           <li>If a task stalls, re-run the scan that feeds it - services occasionally take a few seconds to come up after "Start Machine".</li>
@@ -322,11 +322,6 @@ function Session4Labs() {
       <SandboxTask taskId="s4-ssh-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-http-server-header" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-smb-eternalblue-check" apiBase="/recon-sandbox" />
-
-      <LabPhase n={4} title="Exploiting Misconfigurations" blurb="Turn what you enumerated into real findings - no exploit code, just what each service already hands you." />
-      <SandboxTask taskId="s4-ftp-anonymous-flag" apiBase="/recon-sandbox" />
-      <SandboxTask taskId="s4-http-robots-flag" apiBase="/recon-sandbox" />
-      <SandboxTask taskId="s4-smb-share-flag" apiBase="/recon-sandbox" />
 
       <Card>
         <h3 className="flex items-center gap-2 font-display text-base text-net">Where the Target's Service Profile Comes From</h3>
