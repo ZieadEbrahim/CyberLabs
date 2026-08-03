@@ -285,15 +285,16 @@ function Session4Labs() {
         <h2 className="flex items-center gap-2 font-display text-lg text-net">Engagement Brief</h2>
         <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm text-muted sm:grid-cols-2">
           <p><b className="text-ink">Client:</b> Meridian Logistics (fictional)</p>
-          <p><b className="text-ink">Scope:</b> One authorized host - {' '}<code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">172.30.0.10</code>{' '} - internal segment only, nothing else in range</p>
+          <p><b className="text-ink">Scope:</b> One authorized host - {' '}<code className="rounded bg-surface2 px-1.5 py-0.5 font-mono text-net">172.30.0.10</code>{' '} - plus zonetransfer.me, a real internet domain explicitly kept public for this exact practice</p>
           <p><b className="text-ink">Engagement window:</b> This lab session</p>
-          <p><b className="text-ink">Rules of engagement:</b> authorized lab target only, document every command and its real output as evidence</p>
+          <p><b className="text-ink">Rules of engagement:</b> only the two authorized targets above, document every command and its real output as evidence</p>
         </div>
         <p className="mt-3 text-sm text-muted">
           You've been brought in to run the reconnaissance phase of a network penetration test. You have one IP, no other
-          information, and no shortcuts - every task below runs a real command against a real (isolated, no-internet)
-          target and checks the actual output your own terminal produced, exactly like a findings report would - never a
-          guessed answer. Work through the phases in order, the same way a real engagement builds.
+          information, and no shortcuts - every task below runs a real command and checks the actual output your own
+          terminal produced, exactly like a findings report would - never a guessed answer. Your box's only route to the
+          real internet is DNS (port 53) - enough for the live OSINT phase below, not enough to reach anything else out
+          there, on purpose. Work through the phases in order, the same way a real engagement builds.
         </p>
       </Card>
 
@@ -309,22 +310,26 @@ function Session4Labs() {
 
       <ReconSandboxTerminal />
 
-      <LabPhase n={1} title="Host Discovery & Port Scanning" blurb="Confirm the target's alive, then map what's actually listening." />
+      <LabPhase n={1} title="Live Internet OSINT" blurb="Real DNS, real internet, a real (legal, purpose-built) domain - your box's only outside access is port 53, and that's exactly enough." />
+      <SandboxTask taskId="s4-live-dns-recon" apiBase="/recon-sandbox" />
+      <SandboxTask taskId="s4-live-zone-transfer" apiBase="/recon-sandbox" />
+
+      <LabPhase n={2} title="Host Discovery & Port Scanning" blurb="Back to the authorized lab target - confirm it's alive, then map what's actually listening." />
       <SandboxTask taskId="s4-host-alive" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-port-scan" apiBase="/recon-sandbox" />
 
-      <LabPhase n={2} title="DNS Reconnaissance" blurb="Port 53 was open in your scan - see what the nameserver is willing to hand over." />
+      <LabPhase n={3} title="DNS Reconnaissance" blurb="Port 53 was open in your scan - see what the nameserver is willing to hand over." />
       <SandboxTask taskId="s4-dns-zone-transfer" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-dns-subdomain-bruteforce" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-reverse-dns" apiBase="/recon-sandbox" />
 
-      <LabPhase n={3} title="Banner Grabbing & Service Fingerprinting" blurb="Turn every open port into a concrete product and version - and verify, don't assume." />
+      <LabPhase n={4} title="Banner Grabbing & Service Fingerprinting" blurb="Turn every open port into a concrete product and version - and verify, don't assume." />
       <SandboxTask taskId="s4-ftp-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-ssh-banner" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-http-server-header" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-smb-eternalblue-check" apiBase="/recon-sandbox" />
 
-      <LabPhase n={4} title="Service Enumeration" blurb="Turn each open port into concrete intelligence, not just a version string." />
+      <LabPhase n={5} title="Service Enumeration" blurb="Turn each open port into concrete intelligence, not just a version string." />
       <SandboxTask taskId="s4-smb-share-enum" apiBase="/recon-sandbox" />
       <SandboxTask taskId="s4-ftp-anon-check" apiBase="/recon-sandbox" />
 

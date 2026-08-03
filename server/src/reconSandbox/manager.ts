@@ -10,6 +10,16 @@ import Docker from 'dockerode'
 // internet or the host, so students get a real IP and real nmap/curl/
 // smbclient output without any real-world exposure.
 //
+// Attacker containers ALSO join a second network, `cyberlabs-recon-egress`
+// (EGRESS_NETWORK_NAME below) - unlike the isolated one, this one has a real
+// route to the internet, but a host-level firewall rule (set up once via
+// deploy/network/setup-recon-egress.sh, NOT by this app - see that script's
+// comments) restricts it to outbound port 53 only. That's what lets the
+// "live internet OSINT" tasks run a real `dig` against a real, legal
+// practice domain (zonetransfer.me) without opening the box up to reach any
+// other real service on the internet - nmap/curl/anything else still only
+// ever reaches the isolated target on cyberlabs-recon-net.
+//
 // Known simplification: every student's attacker container shares this one
 // bridge network, so in principle two students' containers could reach each
 // other directly (there's nothing interesting to find if they did - no
@@ -26,6 +36,8 @@ const NETWORK_SUBNET = '172.30.0.0/24'
 const NETWORK_GATEWAY = '172.30.0.1'
 export const TARGET_IP = '172.30.0.10'
 const TARGET_CONTAINER_NAME = 'cyberlabs-recon-target'
+const EGRESS_NETWORK_NAME = 'cyberlabs-recon-egress'
+const EGRESS_BRIDGE_NAME = 'recon-egress0'
 
 const LABEL_KEY = 'cyberlabs.recon-sandbox'
 
@@ -57,6 +69,27 @@ async function ensureNetwork(): Promise<void> {
     IPAM: { Config: [{ Subnet: NETWORK_SUBNET, Gateway: NETWORK_GATEWAY }] },
   })
   console.log(`[recon-sandbox] created network ${NETWORK_NAME} (${NETWORK_SUBNET})`)
+}
+
+/** Creates the DNS-only egress network if missing, with the SAME fixed
+ *  bridge name deploy/network/setup-recon-egress.sh uses - so however this
+ *  network first comes into existence (that script running at boot, or this
+ *  function as a fallback), the host firewall rule (which targets the
+ *  bridge by that fixed name) applies to it correctly. This function alone
+ *  does NOT make the network DNS-only - the iptables rule is what actually
+ *  restricts it, and that's set up by the script/systemd unit, not here
+ *  (this process doesn't run as root and has no business touching the
+ *  host's firewall). If that script hasn't run, this network will have
+ *  completely unrestricted internet access - see deploy/network/README.md. */
+async function ensureEgressNetwork(): Promise<void> {
+  const networks = await docker.listNetworks({ filters: JSON.stringify({ name: [EGRESS_NETWORK_NAME] }) })
+  if (networks.some((n) => n.Name === EGRESS_NETWORK_NAME)) return
+  await docker.createNetwork({
+    Name: EGRESS_NETWORK_NAME,
+    Driver: 'bridge',
+    Options: { 'com.docker.network.bridge.name': EGRESS_BRIDGE_NAME },
+  })
+  console.log(`[recon-sandbox] created network ${EGRESS_NETWORK_NAME} (bridge: ${EGRESS_BRIDGE_NAME}) - verify deploy/network/setup-recon-egress.sh has run so this is actually DNS-only`)
 }
 
 /** Creates (or reuses) the single shared target container at a fixed IP -
@@ -105,6 +138,7 @@ async function ensureTarget(): Promise<void> {
  *  (mirrors server/src/sandbox/manager.ts's reapOrphanedContainers). */
 export async function ensureReconInfra(): Promise<void> {
   await ensureNetwork()
+  await ensureEgressNetwork()
   await ensureTarget()
   const orphans = await docker.listContainers({
     all: true,
@@ -194,6 +228,14 @@ export async function getOrCreateSession(userId: string): Promise<{ container: D
     },
   })
   await container.start()
+
+  // Second network, joined after start (Docker's NetworkingConfig at create
+  // time only reliably attaches the network named in HostConfig.NetworkMode -
+  // attaching a second one needs an explicit connect call). DNS-only egress,
+  // see EGRESS_NETWORK_NAME's comment above and deploy/network/setup-recon-egress.sh.
+  await ensureEgressNetwork()
+  await docker.getNetwork(EGRESS_NETWORK_NAME).connect({ Container: container.id })
+
   console.log(`[recon-sandbox] started attacker container ${container.id.slice(0, 12)} for ${userId}`)
 
   const session: Session = {

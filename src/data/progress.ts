@@ -41,6 +41,8 @@ export const SESSION_PROGRESS: SessionProgressDef[] = [
     topicCount: 13,
     topicLabel: 'topics',
     sandboxTaskIds: [
+      's4-live-dns-recon',
+      's4-live-zone-transfer',
       's4-host-alive',
       's4-port-scan',
       's4-dns-zone-transfer',

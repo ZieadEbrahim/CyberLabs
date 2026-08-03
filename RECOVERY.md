@@ -54,7 +54,24 @@ docker build -t cyberlabs-recon-attacker:latest recon-sandbox/attacker/
 docker build -t cyberlabs-recon-target:latest recon-sandbox/target/
 ```
 
-## 5. Frontend build + systemd service
+## 5. Recon lab's DNS-only egress firewall
+
+Session 4's "live internet OSINT" tasks need real DNS access from the recon
+attacker container - but only DNS, nothing else, so it can't be used to reach
+any other real internet service. This has to be set up before `cyberlabs-api`
+starts (it creates the network with a fixed bridge name; this step locks
+that bridge down to port 53 with a host-level firewall rule the app itself
+has no privilege to set up):
+
+```
+sudo cp deploy/systemd/cyberlabs-recon-egress.service /etc/systemd/system/cyberlabs-recon-egress.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now cyberlabs-recon-egress
+sudo iptables -L DOCKER-USER -n -v   # confirm 3 rules on the recon-egress0 bridge: 2x ACCEPT (udp/tcp :53), 1x DROP
+```
+See `deploy/network/setup-recon-egress.sh` for what this actually does and why.
+
+## 6. Frontend build + systemd service
 
 ```
 npm run build
@@ -63,7 +80,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now cyberlabs-api
 ```
 
-## 6. nginx + TLS
+## 7. nginx + TLS
 
 ```
 sudo cp deploy/nginx/0xnull.site.conf /etc/nginx/sites-available/0xnull.site
@@ -72,12 +89,12 @@ sudo certbot --nginx -d 0xnull.site -d www.0xnull.site   # replaces the cert pat
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-## 7. DNS
+## 8. DNS
 
 Point 0xnull.site's A/AAAA records at the new host's IP (this repo obviously
 can't do that part for you).
 
-## 8. Verify
+## 9. Verify
 
 ```
 curl -s https://0xnull.site/api/health   # {"ok":true}

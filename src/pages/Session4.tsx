@@ -95,7 +95,9 @@ export default function Session4() {
               vulnerable public training target - never a live company. That's not a stylistic choice: running these
               same commands against a domain you don't have written authorization to test is a crime in most
               jurisdictions, full stop. The lab at the end gives you a real, isolated target with a real IP to scan
-              hands-on, legally, inside your own sandbox.
+              hands-on, legally, inside your own sandbox - plus a real, live internet target (zonetransfer.me) for a
+              handful of DNS-only tasks, one of the few domains on the internet explicitly kept public for exactly
+              this kind of practice.
             </p>
           </div>
         </div>

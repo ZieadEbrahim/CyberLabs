@@ -97,6 +97,8 @@ export const SESSION_DEFS = [
     secondaryId: 's4-fib',
     secondaryTotal: 14,
     sandboxTaskIds: [
+      's4-live-dns-recon',
+      's4-live-zone-transfer',
       's4-host-alive',
       's4-port-scan',
       's4-dns-zone-transfer',

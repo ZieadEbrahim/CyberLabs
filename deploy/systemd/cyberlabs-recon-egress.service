@@ -1,0 +1,13 @@
+[Unit]
+Description=CyberLabs recon lab - DNS-only egress network + firewall rules
+After=docker.service
+Requires=docker.service
+Before=cyberlabs-api.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/home/0xnull/cyberlabs-react/deploy/network/setup-recon-egress.sh
+
+[Install]
+WantedBy=multi-user.target

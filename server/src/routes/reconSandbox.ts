@@ -38,6 +38,32 @@ interface TaskDef {
 }
 
 const TASKS: Record<string, TaskDef> = {
+  's4-live-dns-recon': {
+    title: 'Real-World OSINT: Live DNS Recon',
+    difficulty: 'easy',
+    instructions: `Everything so far has been against an authorized lab target - now for the real internet. zonetransfer.me is a genuine, live, public domain that a security researcher (DigiNinja) deliberately keeps configured for exactly this kind of legal, hands-on DNS practice. Your recon box's only real-world access is DNS (nothing else gets out - that's intentional), which is exactly enough here: look up zonetransfer.me's nameservers and its A record for real, over the actual internet, and save the full output to a file called live-dns.txt.`,
+    hint: 'dig NS and dig A both work against any real domain on the internet, not just this lab\'s internal zone.',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/live-dns.txt 2>/dev/null')
+      if ('error' in result) return false
+      const out = result.stdout
+      return /digi\.ninja/i.test(out) && /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(out)
+    },
+  },
+  's4-live-zone-transfer': {
+    title: 'Real-World OSINT: Live Zone Transfer',
+    difficulty: 'medium',
+    instructions: `zonetransfer.me is deliberately configured - with its owner's permission, that's the whole point of the domain - to allow a real zone transfer. Run the exact same AXFR technique from section 4, but against this real, live, internet-facing nameserver this time. Save the complete output to a file called live-axfr.txt.`,
+    hint: 'dig axfr zonetransfer.me @nsztm1.digi.ninja - identical syntax to the internal.corp exercise, just a real host on the other end.',
+    points: 1,
+    verify: async (userId) => {
+      const result = await execInReconSandbox(userId, 'cat ~/live-axfr.txt 2>/dev/null')
+      if ('error' in result) return false
+      const out = result.stdout
+      return /zonetransfer\.me/i.test(out) && /digi\.ninja/i.test(out) && /SOA/i.test(out)
+    },
+  },
   's4-host-alive': {
     title: 'Host Discovery: Confirm the Target Is Alive',
     difficulty: 'easy',
